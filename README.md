@@ -315,6 +315,29 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
   `fixed_material_name`，百科页显示成「任意 矛 / 任意 狼牙棒」。
 - 判定：`MaceTests` 5 条（部件顺序、形态、命中必挂、移动才掉血、重手柄移速）。
 
+## 三叉戟（模块四）
+
+四部件投掷武器：**三叉戟头（自制，5 锭）+ 坚韧套环 + 坚韧手柄 ×2**，4 部件所以必须上**匠魂砧**。
+
+- **头部两套统计**：`tconstruct:head`（耐久/基础攻击，标准匠魂管线，别的模组材料也能直接用）
+  + `futuretinker:trident_head`（**攻击速度** + **发射初速度**）。后者经工具定义模块
+  `futuretinker:trident_head_module` 写进工具统计：攻速 = 材料攻速，`tconstruct:velocity`
+  = 初速度 / 2（匠魂投掷里速度 = 2 × charge × velocity，原版 2.5 → 1.25）。
+  材料没声明时走内置经典表（22 种匠魂材料），再不行回落到原版 1.1 / 2.5。
+- **投掷**：直接挂匠魂的 `tconstruct:throwing` trait，投出的是匠魂的 `ThrownTool`
+  （它本身继承原版 `ThrownTrident`），蓄力 10 tick 门槛、满蓄力速度 2.5 格/tick 与原版一致。
+- **忠诚 / 引雷**：复用匠魂自带的 `tconstruct:returning` / `tconstruct:channeling` 强化与配方。
+- **穿刺（新）**：`futuretinker:impaling`，每级对水生生物 +2.5 伤害（近战与投掷都吃）。
+- **激流（新）**：`futuretinker:riptide`，行为模块 `futuretinker:riptide` 抢在投掷前处理右键，
+  水中/雨中蓄力 ≥10 tick 松手 → 沿视线发射（`3*(1+级)/4`），20 tick 冷却、扣 1 耐久。
+  配方两档：**1 级贵**（潮涌核心 + 海晶碎片，吃能力槽）、**2–3 级便宜**（河豚 + 海晶碎片，吃升级槽）。
+- **不兼容**（对齐原版附魔冲突）：激流 ⟂ 忠诚、激流 ⟂ 引雷，双向拦截；忠诚 + 引雷可共存、穿刺无冲突。
+  匠魂的强化 JSON 没有 `incompatible` 字段，所以由 `TridentCompatMixin`（mixin 进
+  `ToolStack#addModifier`）在加强化入口拦下来。
+- **材料自带特性**：`trident.head_traits`（配置）默认 末影黏晶 → 忠诚 I、紫水晶青铜 → 引雷 I、
+  天空黏晶 → 激流 I；只对三叉戟生效（工具定义模块，不污染别的匠魂工具）。
+- **百科**：三叉戟进 `tconstruct:modifiable/special`，页面在 `tools/staff/futuretinker_trident.json`。
+
 ## 已验证 / 未验证
 
 **已验证（有命令与日志）**
@@ -322,7 +345,7 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
 - `gradlew build` 退出码 0；产物 `build/libs/futuretinker-0.1.0.jar` 里 `mods.toml` 的占位符
   已展开、中文描述是合法 UTF-8、`pack.mcmeta` 的 `pack_format=15`。
 - `libs/` 里的匠魂/Mantle jar 经 `flatDir` + `fg.deobf` 正确解析，deobf 产物存在。
-- `python tools/verify_gametest.py` 通过：**41 条必需测试全过**，日志有批次计数，退出码 0。
+- `python tools/verify_gametest.py` 通过：**65 条必需测试全过**（其中三叉戟 15 条），日志有批次计数，退出码 0。
 - `python tools/verify_gametest.py --fault` 下判定失败（`1 required tests failed :(`，
   gradle 退出码 1，脚本判「注入的故障被抓住」），证明这套检查会说不。
 - 模组加载期崩溃/编译失败时脚本判定「没跑到测试」（退出码 2），不会误读成通过。

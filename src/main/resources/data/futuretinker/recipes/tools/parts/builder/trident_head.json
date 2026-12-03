@@ -1,0 +1,13 @@
+{
+  "type": "tconstruct:part_builder",
+  "cost": 5,
+  "pattern": "futuretinker:trident_head",
+  "pattern_item": [
+    {
+      "tag": "tconstruct:patterns/default"
+    }
+  ],
+  "result": {
+    "item": "futuretinker:trident_head"
+  }
+}

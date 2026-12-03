@@ -1,0 +1,46 @@
+{
+  "icon": {
+    "item": "futuretinker:trident",
+    "nbt": "{Damage:0,tic_broken:0b,tic_display:1b,tic_materials:[\"tconstruct:iron\",\"tconstruct:iron\",\"tconstruct:wood\",\"tconstruct:wood\"]}"
+  },
+  "input_slots": [
+    {
+      "filter": {
+        "item": "futuretinker:trident_head"
+      },
+      "icon": "futuretinker:trident_head",
+      "translation_key": "item.futuretinker.trident_head",
+      "x": 45,
+      "y": 20
+    },
+    {
+      "filter": {
+        "item": "tconstruct:tough_binding"
+      },
+      "icon": "tconstruct:tough_binding",
+      "translation_key": "item.tconstruct.tough_binding",
+      "x": 9,
+      "y": 30
+    },
+    {
+      "filter": {
+        "item": "tconstruct:tough_handle"
+      },
+      "icon": "tconstruct:tough_handle",
+      "translation_key": "item.tconstruct.tough_handle",
+      "x": 45,
+      "y": 50
+    },
+    {
+      "filter": {
+        "item": "tconstruct:tough_handle"
+      },
+      "icon": "tconstruct:tough_handle",
+      "translation_key": "item.tconstruct.tough_handle",
+      "x": 81,
+      "y": 50
+    }
+  ],
+  "sortIndex": 16,
+  "translation_key": "item.futuretinker.trident"
+}

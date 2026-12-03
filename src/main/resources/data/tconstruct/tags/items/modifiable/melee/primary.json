@@ -1,7 +1,14 @@
 {
   "replace": false,
   "values": [
-    { "id": "futuretinker:spear", "required": false },
-    { "id": "futuretinker:mace", "required": false }
+    {
+      "id": "futuretinker:spear",
+      "required": false
+    },
+    {
+      "id": "futuretinker:mace",
+      "required": false
+    },
+    "futuretinker:trident"
   ]
 }

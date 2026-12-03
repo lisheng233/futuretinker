@@ -11,6 +11,7 @@
     {
       "id": "futuretinker:wolf_armor",
       "required": false
-    }
+    },
+    "futuretinker:trident"
   ]
 }

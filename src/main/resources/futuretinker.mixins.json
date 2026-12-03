@@ -4,6 +4,9 @@
   "package": "com.lisheng.futuretinker.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "futuretinker.refmap.json",
+  "mixins": [
+    "ToolStackMixin"
+  ],
   "client": [
     "HumanoidModelAccessor",
     "HumanoidModelMixin",

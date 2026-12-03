@@ -79,3 +79,30 @@ overrides = [
 覆盖值同时影响部件 tooltip、狼牙棒本体 tooltip、形态（HARD/TOUGH/LIGHT/NEUTRAL）
 以及横扫/攻速/穿甲；无效条目会跳过并在日志里告警，数值夹在 0.01~100。
 `material_id` 写基础材料 id 即可（带 `#variant` 的完整 id 也支持，先匹配完整 id）。
+
+## 三叉戟基值
+
+```toml
+[trident]
+base_attack_damage = 6.0             # 对应 trident.json 的 base_stats；铁头最终 9 点（玩家基础 1 + 8）
+base_attack_speed = 1.1              # 对应 trident.json 的 base_stats
+```
+
+## 三叉戟头部覆盖表（整合包作者）
+
+```toml
+[trident.material_stats]
+# 格式："material_id=attack_speed,launch"
+# launch 是投掷初速度（格/tick，原版 2.5）；匠魂内部会换算成 velocity = launch / 2
+# overrides = ["tconstruct:cobalt=1.15,2.65"]
+```
+
+## 三叉戟头部自带特性
+
+```toml
+[trident.head_traits]
+# 格式："material_id=modifier_id[@level]"，等级用 @ 分隔（: 是命名空间分隔符）
+entries = ["tconstruct:enderslime=tconstruct:returning",
+           "tconstruct:amethyst_bronze=tconstruct:channeling",
+           "tconstruct:skyslime=futuretinker:riptide"]
+```

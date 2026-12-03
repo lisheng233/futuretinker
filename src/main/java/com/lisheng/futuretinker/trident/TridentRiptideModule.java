@@ -1,0 +1,123 @@
+package com.lisheng.futuretinker.trident;
+
+import com.lisheng.futuretinker.FutureTinker;
+import java.util.List;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.phys.Vec3;
+import slimeknights.mantle.data.loadable.record.RecordLoadable;
+import slimeknights.mantle.data.loadable.record.SingletonLoader;
+import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.InteractionSource;
+import slimeknights.tconstruct.library.modifiers.hook.interaction.UsingToolModifierHook;
+import slimeknights.tconstruct.library.modifiers.modules.ModifierModule;
+import slimeknights.tconstruct.library.module.HookProvider;
+import slimeknights.tconstruct.library.module.ModuleHook;
+import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
+import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
+
+/**
+ * 激流（{@code futuretinker:riptide}）的行为模块。
+ *
+ * <p>原版是「水中/雨中蓄力 → 松手把自己发射出去」，这里照做，另外两个细节跟着原版：
+ * 松手时还在水里/雨里才发射；按住不足 10 tick 不发射；发射后 20 tick 冷却并扣 1 点耐久。</p>
+ *
+ * <p>它必须抢在匠魂的投掷模块前面处理右键，所以 {@link #getPriority()} 比投掷模块高
+ * （投掷模块的优先级是 0）。不在水里/雨里时直接 PASS，右键仍然走投掷。</p>
+ */
+public final class TridentRiptideModule implements ModifierModule, GeneralInteractionModifierHook,
+        UsingToolModifierHook {
+    private static final RecordLoadable<TridentRiptideModule> LOADER =
+            new SingletonLoader<>(TridentRiptideModule::new);
+
+    /** 原版蓄力门槛：10 tick。 */
+    private static final int MIN_CHARGE = 10;
+
+    /** 原版冷却：20 tick。 */
+    private static final int COOLDOWN = 20;
+
+    private final RecordLoadable<TridentRiptideModule> loader;
+
+    private TridentRiptideModule(RecordLoadable<TridentRiptideModule> loader) {
+        this.loader = loader;
+    }
+
+    public static void register() {
+        ModifierModule.LOADER.register(FutureTinker.id("riptide"), LOADER);
+    }
+
+    @Override
+    public RecordLoadable<? extends ModifierModule> getLoader() {
+        return loader;
+    }
+
+    @Override
+    public List<ModuleHook<?>> getDefaultHooks() {
+        return HookProvider.defaultHooks(ModifierHooks.GENERAL_INTERACT, ModifierHooks.TOOL_USING);
+    }
+
+    @Override
+    public Integer getPriority() {
+        // 投掷模块（tconstruct:throwing）是 0；激流要在水里抢走右键
+        return 150;
+    }
+
+    @Override
+    public InteractionResult onToolUse(IToolStackView tool, ModifierEntry modifier, Player player,
+            InteractionHand hand, InteractionSource source) {
+        if (source != InteractionSource.RIGHT_CLICK || player.isSpectator()) {
+            return InteractionResult.PASS;
+        }
+        if (!player.isInWaterOrRain()) {
+            return InteractionResult.PASS;
+        }
+        GeneralInteractionModifierHook.startUsing(tool, modifier.getId(), player, hand);
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public int getUseDuration(IToolStackView tool, ModifierEntry modifier) {
+        return 72000;
+    }
+
+    @Override
+    public UseAnim getUseAction(IToolStackView tool, ModifierEntry modifier) {
+        return UseAnim.SPEAR;
+    }
+
+    @Override
+    public void onStoppedUsing(IToolStackView tool, ModifierEntry modifier, LivingEntity entity, int timeLeft) {
+        if (!(entity instanceof Player player)) {
+            return;
+        }
+        int held = getUseDuration(tool, modifier) - timeLeft;
+        if (held < MIN_CHARGE) {
+            return;
+        }
+        if (!player.isInWaterOrRain() || player.isPassenger() || player.getCooldowns().isOnCooldown(tool.getItem())) {
+            return;
+        }
+        int level = Math.max(1, modifier.getLevel());
+        // 原版公式：3 * (1 + 等级) / 4 格/tick
+        float strength = 3.0F * (1.0F + level) / 4.0F;
+        Vec3 look = player.getLookAngle();
+        player.push(look.x * strength, look.y * strength, look.z * strength);
+        player.hurtMarked = true;
+        player.getCooldowns().addCooldown(tool.getItem(), COOLDOWN);
+        ToolDamageUtil.damage(tool, 1, player, player.getMainHandItem());
+        if (player.onGround()) {
+            player.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0.0D, 1.1999999D, 0.0D));
+        }
+        var sound = level >= 3 ? SoundEvents.TRIDENT_RIPTIDE_3
+                : level == 2 ? SoundEvents.TRIDENT_RIPTIDE_2 : SoundEvents.TRIDENT_RIPTIDE_1;
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound,
+                SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+}

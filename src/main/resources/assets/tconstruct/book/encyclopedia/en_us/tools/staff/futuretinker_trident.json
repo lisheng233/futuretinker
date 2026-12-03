@@ -1,0 +1,19 @@
+{
+  "tool": "futuretinker:trident",
+  "text": [
+    {
+      "text": "The trident is a four-part throwing weapon built at the Tinkers' Anvil."
+    },
+    {
+      "text": "The head sets damage, attack speed and launch speed. Returning brings it back, channeling strikes lightning in a thunderstorm, and charging in water launches you.",
+      "paragraph": true
+    }
+  ],
+  "properties": [
+    "Four parts: trident head / tough binding / two tough handles",
+    "Hold right-click to charge a throw",
+    "Returning brings the trident back",
+    "Channeling only triggers on thrown hits during thunderstorms",
+    "Riptide is incompatible with returning and channeling"
+  ]
+}

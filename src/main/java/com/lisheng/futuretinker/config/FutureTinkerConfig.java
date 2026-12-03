@@ -57,6 +57,9 @@ public final class FutureTinkerConfig {
     public static final double SPEAR_DEFAULT_ATTACK_SPEED = 1.0D;
     public static final double MACE_DEFAULT_ATTACK_DAMAGE = 3.0D;
     public static final double MACE_DEFAULT_ATTACK_SPEED = 0.9D;
+    /** 三叉戟的基值：与 trident.json 的 base_stats 对齐（原版三叉戟 9 伤 / 1.1 攻速）。 */
+    public static final double TRIDENT_DEFAULT_ATTACK_DAMAGE = 6.0D;
+    public static final double TRIDENT_DEFAULT_ATTACK_SPEED = 1.1D;
 
     public static final ForgeConfigSpec SPEC;
 
@@ -86,9 +89,18 @@ public final class FutureTinkerConfig {
     private static final ForgeConfigSpec.DoubleValue MACE_HANDLE_PENALTY;
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> MACE_OVERRIDES;
 
+    private static final ForgeConfigSpec.DoubleValue TRIDENT_BASE_DAMAGE;
+    private static final ForgeConfigSpec.DoubleValue TRIDENT_BASE_SPEED;
+    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> TRIDENT_OVERRIDES;
+    private static final ForgeConfigSpec.ConfigValue<List<? extends String>> TRIDENT_HEAD_TRAITS;
+
     /** 配置列表的内容快照；只有内容变化时才重新解析。 */
     private static volatile List<String> cachedOverrideStrings = List.of();
     private static volatile Map<String, float[]> cachedOverrides = Map.of();
+
+    /** 三叉戟覆盖表的解析缓存，规则同狼牙棒。 */
+    private static volatile List<String> cachedTridentOverrideStrings = List.of();
+    private static volatile Map<String, float[]> cachedTridentOverrides = Map.of();
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -110,6 +122,9 @@ public final class FutureTinkerConfig {
         defineModule(builder, "mace", true,
                 "匠魂化狼牙棒：钩扯流血（读目标速度）、棒头形态决定的横扫、手柄惯性。",
                 "棒头读硬度/韧性两条材料统计，手柄读重量（耐久修正）。");
+        defineModule(builder, "trident", true,
+                "匠魂化三叉戟：4 部件（走匠魂砧）、投掷、忠诚/引雷复用匠魂强化、穿刺与激流是新强化。",
+                "头部材料决定基础伤害、耐久、攻击速度与发射初速度。");
         builder.pop();
 
         builder.comment(
@@ -193,6 +208,38 @@ public final class FutureTinkerConfig {
         MACE_OVERRIDES = builder
                 .comment("棒头硬度/韧性覆盖表；格式 \"material_id=hardness,toughness\"，优先级最高。")
                 .defineList("overrides", List.of(), value -> value instanceof String);
+        builder.pop();
+        builder.pop();
+
+        builder.comment(
+                        "三叉戟的公共基值；默认值与 trident.json 的 base_stats 对齐（原版三叉戟 9 伤 / 1.1 攻速）。",
+                        "base_attack_damage/base_attack_speed 会以差额加在主手属性上。",
+                        "头部材料没声明 futuretinker:trident_head 统计时，攻速与发射初速度走内置经典表与默认值。")
+                .push("trident");
+        TRIDENT_BASE_DAMAGE = builder
+                .comment("基础攻击伤害；默认 6.0，与 trident.json 的 base_stats 对齐（铁头最终 9 点 = 玩家基础 1 + 8）。")
+                .defineInRange("base_attack_damage", TRIDENT_DEFAULT_ATTACK_DAMAGE, 0.0D, 100.0D);
+        TRIDENT_BASE_SPEED = builder
+                .comment("基础攻击速度；默认 1.1，与 trident.json 的 base_stats 对齐。")
+                .defineInRange("base_attack_speed", TRIDENT_DEFAULT_ATTACK_SPEED, 0.0D, 100.0D);
+        builder.comment(
+                        "三叉戟头材料的攻速/初速度覆盖表，优先级最高（高于材料数据、内置经典表和默认值）。",
+                        "格式：\"material_id=attack_speed,launch\"，例如 \"tconstruct:netherite=0.95,2.9\"；",
+                        "同一 ID 重复出现时最后一个生效。")
+                .push("material_stats");
+        TRIDENT_OVERRIDES = builder
+                .comment("头部攻速/初速度覆盖表；格式 \"material_id=attack_speed,launch\"，优先级最高。")
+                .defineList("overrides", List.of(), value -> value instanceof String);
+        builder.pop();
+        builder.comment(
+                        "三叉戟头材料自带的特性表：某些材料的三叉戟头天生带忠诚/引雷/激流。",
+                        "格式：\"material_id=modifier_id[:level]\"，默认末影黏晶→忠诚 I、紫水晶青铜→引雷 I、天空黏晶→激流 I。",
+                        "只对三叉戟生效（工具定义里的模块），不影响别的匠魂工具。")
+                .push("head_traits");
+        TRIDENT_HEAD_TRAITS = builder
+                .comment("头部自带特性表；格式 \"material_id=modifier_id[:level]\"。")
+                .defineList("entries", com.lisheng.futuretinker.trident.TridentTraits.defaultEntries(),
+                        value -> value instanceof String);
         builder.pop();
         builder.pop();
 
@@ -337,6 +384,92 @@ public final class FutureTinkerConfig {
 
     public static double maceHandleWeightPenalty() {
         return doubleValue(MACE_HANDLE_PENALTY);
+    }
+
+    public static double tridentBaseAttackDamage() {
+        return doubleValue(TRIDENT_BASE_DAMAGE);
+    }
+
+    public static double tridentBaseAttackSpeed() {
+        return doubleValue(TRIDENT_BASE_SPEED);
+    }
+
+    /**
+     * 三叉戟头材料的攻速/初速度配置覆盖；没有条目返回 null。
+     * 先按完整 {@link MaterialVariantId}（可能带 {@code #variant}）匹配，再按基础材料 id 匹配。
+     */
+    @Nullable
+    public static float[] tridentMaterialOverride(@Nullable MaterialVariantId material) {
+        if (material == null) {
+            return null;
+        }
+        Map<String, float[]> overrides = tridentOverrides();
+        float[] hit = overrides.get(material.toString());
+        if (hit == null) {
+            hit = overrides.get(material.getId().toString());
+        }
+        return hit;
+    }
+
+    /**
+     * 解析 {@code material_id=attack_speed,launch} 列表。无效条目跳过并告警；同一 id 后者覆盖前者。
+     * public 供 GameTest 直接验证解析规则。
+     */
+    public static Map<String, float[]> parseTridentOverrides(List<? extends String> entries) {
+        Map<String, float[]> result = new LinkedHashMap<>();
+        for (String entry : entries) {
+            if (entry == null) {
+                continue;
+            }
+            String line = entry.trim();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            int equals = line.indexOf('=');
+            if (equals <= 0 || equals == line.length() - 1) {
+                FutureTinker.LOGGER.warn("Future Tinker: 忽略无效的三叉戟材料覆盖 '{}'（缺少 id=attack_speed,launch）", entry);
+                continue;
+            }
+            String id = line.substring(0, equals).trim();
+            String[] values = line.substring(equals + 1).trim().split("[,/\\s]+");
+            if (values.length != 2) {
+                FutureTinker.LOGGER.warn("Future Tinker: 忽略无效的三叉戟材料覆盖 '{}'（需要两个数值）", entry);
+                continue;
+            }
+            try {
+                float attackSpeed = Float.parseFloat(values[0]);
+                float launch = Float.parseFloat(values[1]);
+                if (!Float.isFinite(attackSpeed) || !Float.isFinite(launch)) {
+                    throw new NumberFormatException("not finite");
+                }
+                result.put(id, new float[] {
+                        clamp(attackSpeed, 0.01F, 100.0F),
+                        clamp(launch, 0.01F, 100.0F)});
+            } catch (NumberFormatException e) {
+                FutureTinker.LOGGER.warn("Future Tinker: 忽略无效的三叉戟材料覆盖 '{}'（数值无法解析）", entry);
+            }
+        }
+        return result;
+    }
+
+    /** 三叉戟头部自带特性表（{@code material_id=modifier_id[:level]}）；配置未加载时用默认表。 */
+    public static List<? extends String> tridentHeadTraits() {
+        return SPEC.isLoaded() ? TRIDENT_HEAD_TRAITS.get() : TRIDENT_HEAD_TRAITS.getDefault();
+    }
+
+    private static Map<String, float[]> tridentOverrides() {        if (!SPEC.isLoaded()) {
+            return Map.of();
+        }
+        List<? extends String> raw = TRIDENT_OVERRIDES.get();
+        List<String> snapshot = new ArrayList<>(raw == null ? 0 : raw.size());
+        if (raw != null) {
+            snapshot.addAll(raw);
+        }
+        if (!snapshot.equals(cachedTridentOverrideStrings)) {
+            cachedTridentOverrides = Collections.unmodifiableMap(parseTridentOverrides(snapshot));
+            cachedTridentOverrideStrings = snapshot;
+        }
+        return cachedTridentOverrides;
     }
 
     /**

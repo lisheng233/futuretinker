@@ -1,0 +1,11 @@
+{
+  "type": "tconstruct:molding_table",
+  "material": {
+    "tag": "tconstruct:casts/red_sand"
+  },
+  "pattern": {
+    "type": "tconstruct:material",
+    "item": "futuretinker:trident_head"
+  },
+  "result": "futuretinker:trident_head_red_sand_cast"
+}
