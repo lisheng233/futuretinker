@@ -125,7 +125,7 @@ gametest/TridentTests.java 等
 
 ## 7. 实现状态（本轮）
 
-**已完成并通过 GameTest（65 条必需测试全过，`--fault` 仍被抓）**
+**已完成并通过 GameTest（68 条必需测试全过，`--fault` 仍被抓）**
 
 - M7.1 数据与部件：4 部件顺序、匠魂砧（`requiresAnvil()`）、三叉戟头 cost 5（部件台与浇筑）、
   三种铸模、语言、标签、百科页；
@@ -134,12 +134,15 @@ gametest/TridentTests.java 等
   攻速对齐，`tconstruct:throwing` trait 在位；
 - M7.3 强化：`futuretinker:impaling`、`futuretinker:riptide` 注册 + 三条配方；
   不兼容双向拦截（mixin `ToolStack#addModifier`）与「忠诚 + 引雷共存」都有断言；
-- M7.4 材料特性：`enderslime` 头自带忠诚 I、`TridentTraits` 表与配置。
+- M7.4 材料特性：`enderslime` 头自带忠诚 I、`TridentTraits` 表与配置；
+- M7.2 补：投掷端到端（`use → releaseUsing` 真的生成 `ThrownTool`、手中三叉戟离手）；
+  M7.3 补：激流的发射（3 级 ≥2.5 格/tick）、20 tick 冷却、扣 1 点耐久（FakePlayer 跑通）。
 
 **没验证到的（别当成已知）**
 
-- 激流的**实际发射**（需要玩家右键流程，GameTest 里没有模拟 use/release）；
-- 投掷实体的**真实生成与回手**（依赖匠魂 `ThrowingModule`，本轮只断言了 trait 与速度统计）；
+- 激流「**在水中/雨中接管右键**」这一条只验证了旱地不接管（水中流程需要流体更新，
+  mock/FakePlayer 的 isInWater 不可靠），发射公式本身已验证；
+- 投掷的**回手**（忠诚把三叉戟送回手里）没有端到端测试，只验证了「生成实体 + 离手」；
 - 近战第 2 点耐久（`TridentCombat#onHurt`）没有端到端测试，只有代码路径；
 - 客户端观感（模型/第一人称姿势）与贴图质量：现在是程序化占位图，还没有用 mc-art 精修。
 

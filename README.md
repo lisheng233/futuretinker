@@ -337,6 +337,8 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
 - **材料自带特性**：`trident.head_traits`（配置）默认 末影黏晶 → 忠诚 I、紫水晶青铜 → 引雷 I、
   天空黏晶 → 激流 I；只对三叉戟生效（工具定义模块，不污染别的匠魂工具）。
 - **百科**：三叉戟进 `tconstruct:modifiable/special`，页面在 `tools/staff/futuretinker_trident.json`。
+- **判定**：18 条 GameTest，其中投掷是端到端的（`use → releaseUsing` 真的生成 `ThrownTool`、
+  手里那把三叉戟离手），激流的发射/冷却/扣耐久也是真跑的（FakePlayer）。
 
 ## 已验证 / 未验证
 
@@ -345,7 +347,7 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
 - `gradlew build` 退出码 0；产物 `build/libs/futuretinker-0.1.0.jar` 里 `mods.toml` 的占位符
   已展开、中文描述是合法 UTF-8、`pack.mcmeta` 的 `pack_format=15`。
 - `libs/` 里的匠魂/Mantle jar 经 `flatDir` + `fg.deobf` 正确解析，deobf 产物存在。
-- `python tools/verify_gametest.py` 通过：**65 条必需测试全过**（其中三叉戟 15 条），日志有批次计数，退出码 0。
+- `python tools/verify_gametest.py` 通过：**68 条必需测试全过**（其中三叉戟 18 条），日志有批次计数，退出码 0。
 - `python tools/verify_gametest.py --fault` 下判定失败（`1 required tests failed :(`，
   gradle 退出码 1，脚本判「注入的故障被抓住」），证明这套检查会说不。
 - 模组加载期崩溃/编译失败时脚本判定「没跑到测试」（退出码 2），不会误读成通过。

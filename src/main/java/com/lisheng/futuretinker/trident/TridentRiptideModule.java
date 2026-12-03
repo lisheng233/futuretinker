@@ -105,7 +105,15 @@ public final class TridentRiptideModule implements ModifierModule, GeneralIntera
             return;
         }
         int level = Math.max(1, modifier.getLevel());
-        // 原版公式：3 * (1 + 等级) / 4 格/tick
+        launch(player, level, tool);
+    }
+
+    /**
+     * 把玩家沿视线发射出去（原版公式 {@code 3 * (1 + 等级) / 4} 格/tick）。
+     *
+     * <p>单独抽出来是为了能在 GameTest 里直接验证「推出去多远」，而不必真的模拟水中右键。</p>
+     */
+    public static void launch(Player player, int level, IToolStackView tool) {
         float strength = 3.0F * (1.0F + level) / 4.0F;
         Vec3 look = player.getLookAngle();
         player.push(look.x * strength, look.y * strength, look.z * strength);
