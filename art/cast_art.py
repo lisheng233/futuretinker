@@ -60,7 +60,7 @@ def cut(blank, mask):
 
 
 def main():
-    for part in ("spear_head", "mace_head"):
+    for part in ("spear_head", "mace_head", "trident_head"):
         mask = cavity(part)
         for folder, _ in BLANKS:
             path = RES / folder / f"{part}.png"
