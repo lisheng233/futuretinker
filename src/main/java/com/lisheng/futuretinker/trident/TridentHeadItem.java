@@ -30,6 +30,8 @@ public class TridentHeadItem extends ToolPartItem {
                     String.format("%.2f", TridentStats.attackSpeedOf(material))));
             tooltip.add(Component.translatable("material.futuretinker.trident_head.launch",
                     String.format("%.2f", TridentStats.launchOf(material))));
+            // 三叉戟专属的头部特性（装配后会出现在三叉戟上）
+            tooltip.addAll(TridentTraits.tooltip(material.getId().toString()));
         }
     }
 }

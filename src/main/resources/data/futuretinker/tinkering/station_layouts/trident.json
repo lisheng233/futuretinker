@@ -5,40 +5,32 @@
   },
   "input_slots": [
     {
-      "filter": {
-        "item": "futuretinker:trident_head"
-      },
+      "filter": { "item": "futuretinker:trident_head" },
       "icon": "futuretinker:trident_head",
       "translation_key": "item.futuretinker.trident_head",
       "x": 45,
-      "y": 20
+      "y": 26
     },
     {
-      "filter": {
-        "item": "tconstruct:tough_binding"
-      },
+      "filter": { "item": "tconstruct:tough_binding" },
       "icon": "tconstruct:tough_binding",
       "translation_key": "item.tconstruct.tough_binding",
-      "x": 9,
-      "y": 30
+      "x": 7,
+      "y": 62
     },
     {
-      "filter": {
-        "item": "tconstruct:tough_handle"
-      },
+      "filter": { "item": "tconstruct:tough_handle" },
+      "icon": "tconstruct:tough_handle",
+      "translation_key": "item.tconstruct.tough_handle",
+      "x": 25,
+      "y": 46
+    },
+    {
+      "filter": { "item": "tconstruct:tough_handle" },
       "icon": "tconstruct:tough_handle",
       "translation_key": "item.tconstruct.tough_handle",
       "x": 45,
-      "y": 50
-    },
-    {
-      "filter": {
-        "item": "tconstruct:tough_handle"
-      },
-      "icon": "tconstruct:tough_handle",
-      "translation_key": "item.tconstruct.tough_handle",
-      "x": 81,
-      "y": 50
+      "y": 46
     }
   ],
   "sortIndex": 16,
