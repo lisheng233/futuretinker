@@ -159,9 +159,6 @@ public final class SpearAnimation {
 
     /** 第三人称手臂：把主手抬到向前的持矛姿势，并按原版加疲劳摇晃。 */
     public static void applyArmPose(Player player, ModelPart rightArm, ModelPart leftArm) {
-        if (!SpearClientState.isCharging(player)) {
-            return;
-        }
         ItemStack stack = player.getMainHandItem();
         if (!SpearContent.isSpear(stack)) {
             return;
@@ -170,6 +167,21 @@ public final class SpearAnimation {
         ModelPart main = rightHanded ? rightArm : leftArm;
         ModelPart off = rightHanded ? leftArm : rightArm;
         int side = rightHanded ? 1 : -1;
+
+        // 左键攻击 / 挖掘：原版给的是「挥砍」的手臂上下摆，长矛要做成**向前平举的戳刺**。
+        // swing 进度用对称的正弦，getAttackAnim 是 0→1 还是 1→0 都不影响形状。
+        if (!SpearClientState.isCharging(player)) {
+            if (!player.swinging) {
+                return;
+            }
+            float swing = Mth.clamp(player.getAttackAnim(
+                    net.minecraft.client.Minecraft.getInstance().getFrameTime()), 0.0F, 1.0F);
+            float punch = Mth.sin(PI * swing);
+            main.xRot = -PI / 2.0F - 0.18F * punch;   // 平举向前，刺出时再往前压一点
+            main.yRot = 0.0F;
+            main.zRot = 0.0F;
+            return;
+        }
         main.xRot = -0.1F * side + off.xRot;
         main.yRot = -PI / 2.0F + off.yRot + 0.8F;
         main.yRot -= 0.9599311F;
