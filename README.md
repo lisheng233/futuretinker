@@ -330,9 +330,11 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
 - **成就**：原版「抖包袱」判定伤害来源的直接实体是 `minecraft:trident`，而匠魂投出去的是
   `tconstruct:thrown_tool`，所以原版触发器不会响；投掷命中时由 `TridentCombat` 补发。
 - **忠诚 / 引雷**：复用匠魂自带的 `tconstruct:returning`（就是复返）/ `tconstruct:channeling` 强化与配方。
-- **激流（新）**：`futuretinker:riptide`，行为模块 `futuretinker:riptide` 抢在投掷前处理右键，
-  水中/雨中蓄力 ≥10 tick 松手 → 沿视线发射（`3*(1+级)/4`），20 tick 冷却、扣 1 耐久。
-  配方两档：**1 级贵**（潮涌核心 + 海晶碎片，吃能力槽）、**2–3 级便宜**（河豚 + 海晶碎片，吃升级槽）。
+- **激流（新）**：`futuretinker:riptide` 的行为模块抢在投掷前处理右键：
+  水中/雨中蓄力 ≥10 tick，松手时**再查一次**是否还在水里/雨中 → 沿视线发射（`3*(1+级)/4`）
+  并进入 20 tick 旋转攻击（动作 + 路径伤害都是原版 spin attack 负责的），无冷却、扣 1 耐久；
+  **装了激流的三叉戟不能投掷**——岸上/没下雨时右键无反应（原版就是这样）。
+  配方三档：**1 级贵**（潮涌核心 + 海晶碎片，吃能力槽）、**2–3 级便宜**（河豚 + 海晶碎片，吃升级槽）。
 - **不兼容**（对齐原版附魔冲突）：激流 ⟂ 忠诚、激流 ⟂ 引雷；忠诚 + 引雷可共存。
   匠魂的强化 JSON 没有 `incompatible` 字段，所以把校验挂在激流自己的
   `ValidateModifierHook` 上：装配后 `ToolStack#tryValidate()` 会报错，配方失败、

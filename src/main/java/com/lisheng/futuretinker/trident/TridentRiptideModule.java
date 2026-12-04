@@ -34,7 +34,8 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
  * 并且**没有冷却**；每次发射扣 1 点耐久（创造模式不扣）。</p>
  *
  * <p>它必须抢在匠魂的投掷模块前面处理右键，所以 {@link #getPriority()} 比投掷模块高
- * （投掷模块的优先级是 0）。不在水里/雨里时直接 PASS，右键仍然走投掷。</p>
+ * （投掷模块的优先级是 0）。按原版，带激流的三叉戟**不能投掷**：不在水里/雨里时右键直接
+ * 返回 {@link InteractionResult#CONSUME}（无反应、也不会让投掷模块接手）。</p>
  *
  * <p>同时兼任 {@link ValidateModifierHook}：工具上同时有激流和忠诚/引雷时，
  * 装配会直接报错（见 {@link TridentCompat}）。</p>
@@ -89,7 +90,9 @@ public final class TridentRiptideModule implements ModifierModule, GeneralIntera
             return InteractionResult.PASS;
         }
         if (!player.isInWaterOrRain()) {
-            return InteractionResult.PASS;
+            // 原版：装了激流的三叉戟**不能投掷**，旱地上右键没有反应。
+            // 这里必须返回 consumesAction 的结果，否则匠魂的 FirstMerger 会继续让投掷模块接管。
+            return InteractionResult.CONSUME;
         }
         GeneralInteractionModifierHook.startUsing(tool, modifier.getId(), player, hand);
         return InteractionResult.CONSUME;

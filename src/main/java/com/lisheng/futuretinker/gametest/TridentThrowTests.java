@@ -60,20 +60,33 @@ public final class TridentThrowTests {
         helper.succeed();
     }
 
-    /** 旱地上激流不该接管右键：右键仍然能开始蓄力（走投掷）。 */
+    /**
+     * 原版行为：装了激流的三叉戟**不能投掷**，旱地上右键没有反应。
+     *
+     * <p>匠魂的交互分发是 FirstMerger：只有 {@code consumesAction()} 的结果才会中断后续模块，
+     * 所以这里必须是 CONSUME 而不是 PASS——PASS 会让投掷模块照常把三叉戟扔出去。</p>
+     */
     @PrefixGameTestTemplate(false)
     @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
-    public static void riptideDoesNotTakeOverOnDryLand(GameTestHelper helper) {
+    public static void riptideBlocksThrowingOnDryLand(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Player player = helper.makeMockPlayer();
         ItemStack trident = TridentTestSupport.ironTrident();
         ToolStack tool = ToolStack.from(trident);
         tool.addModifier(new ModifierId("futuretinker:riptide"), 1);
         player.setItemInHand(InteractionHand.MAIN_HAND, trident);
+        // 同一批测试可能共用区域，先数一下已有的投掷物，避免把上一个测试留下的当成本次结果
+        AABB box = player.getBoundingBox().inflate(4.0D);
+        int thrownBefore = level.getEntitiesOfClass(ThrownTool.class, box).size();
 
         var use = trident.use(level, player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(use.getResult().consumesAction(),
-                "旱地上右键应该被投掷模块接管（能开始蓄力），实际 " + use.getResult());
+        helper.assertTrue(use.getResult() == net.minecraft.world.InteractionResult.CONSUME,
+                "旱地上带激流的三叉戟应该无反应（CONSUME），实际 " + use.getResult());
+        helper.assertTrue(!player.isUsingItem(),
+                "旱地上带激流的三叉戟不该开始蓄力（会变成投掷）");
+        int thrownAfter = level.getEntitiesOfClass(ThrownTool.class, box).size();
+        helper.assertTrue(thrownAfter == thrownBefore,
+                "旱地上带激流的三叉戟不该被扔出去（投掷物 " + thrownBefore + " -> " + thrownAfter + "）");
         helper.succeed();
     }
 

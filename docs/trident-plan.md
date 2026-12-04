@@ -16,7 +16,6 @@
 | 投掷 | 按住右键 ≥ 10 tick 松手；速度 2.5 格/tick（+0.5×忠诚）；扣 1 点耐久 | `tconstruct:throwing` trait + `ThrownTool`（`extends ThrownTrident`），速度走 `tconstruct:velocity` |
 | 忠诚 | Loyalty I–IV，命中/落地后回手 | 复用 `tconstruct:returning`（配方：末影珍珠 + 时钟 + 末影珍珠；1 级吃能力槽，2+ 吃升级槽） |
 | 引雷 | 雷暴天投掷命中处召唤闪电 | 复用 `tconstruct:channeling`（配方：避雷针 ×4 + 苦力怕头；只有投掷能引雷） |
-| 穿刺 | 对水生生物额外伤害（投掷基础 8 + `getDamageBonus`） | 新强化 `futuretinker:impaling`：近战 + 投掷都对水生加伤 |
 | 激流 | I–III：水中/雨中蓄力→发射自己，`3*(1+等级)/4`，20 tick 冷却 | 新强化 `futuretinker:riptide`：优先级压过 throwing，`onStoppedUsing` 发射 |
 | 耐久 | 250；近战 2 / 投掷 1 | 材料决定（手柄 ×2 放大）；近战 2 / 投掷 1 |
 

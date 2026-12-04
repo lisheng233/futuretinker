@@ -7,6 +7,10 @@
     {
       "text": "Launch speed is 3 * (1 + level) / 4 blocks/tick; 1 durability per use, no cooldown.",
       "paragraph": true
+    },
+    {
+      "text": "A riptide trident cannot be thrown: right-click does nothing on dry land.",
+      "paragraph": true
     }
   ],
   "more_text_space": true,
@@ -15,6 +19,7 @@
     "Level 1 costs 1 ability slot",
     "Levels 2-3 each cost 1 upgrade slot",
     "Incompatible with returning and channeling",
-    "Trident only"
+    "Trident only",
+    "Cannot be thrown with riptide"
   ]
 }
