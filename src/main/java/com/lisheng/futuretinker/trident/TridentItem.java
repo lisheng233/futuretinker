@@ -7,7 +7,10 @@ import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -58,6 +61,23 @@ public class TridentItem extends ModifiableItem {
                     AttributeModifier.Operation.ADDITION));
         }
         return builder.build();
+    }
+
+    /**
+     * 客户端也会走到这里，所以「装了激流 + 不在水里/雨中」必须**在这里**就返回 fail。
+     *
+     * <p>只靠模块里的 {@code InteractionResult.CONSUME} 不够：客户端会先播一帧使用动作，
+     * 服务端再拒绝，表现为三叉戟在手上上下循环。{@code fail} 让客户端从一开始就不进入使用状态。</p>
+     */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (ToolStack.isInitialized(stack)
+                && ToolStack.from(stack).getModifierLevel(TridentCompat.RIPTIDE) > 0
+                && !player.isInWaterOrRain()) {
+            return InteractionResultHolder.fail(stack);
+        }
+        return super.use(level, player, hand);
     }
 
     @Override

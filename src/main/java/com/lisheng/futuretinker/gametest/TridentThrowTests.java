@@ -80,8 +80,8 @@ public final class TridentThrowTests {
         int thrownBefore = level.getEntitiesOfClass(ThrownTool.class, box).size();
 
         var use = trident.use(level, player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(use.getResult() == net.minecraft.world.InteractionResult.CONSUME,
-                "旱地上带激流的三叉戟应该无反应（CONSUME），实际 " + use.getResult());
+        helper.assertTrue(use.getResult() == net.minecraft.world.InteractionResult.FAIL,
+                "旱地上带激流的三叉戟应该在 use() 里就被拒掉（FAIL），实际 " + use.getResult());
         helper.assertTrue(!player.isUsingItem(),
                 "旱地上带激流的三叉戟不该开始蓄力（会变成投掷）");
         int thrownAfter = level.getEntitiesOfClass(ThrownTool.class, box).size();
