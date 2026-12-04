@@ -106,22 +106,27 @@ public final class SpearAnimation {
                 side * 0.15F, 0.0F, 0.0F);
     }
 
-    /** 第一人称戳刺：逐行照抄 1.21.11 的 {@code firstPersonAttack}，不做额外翻滚。 */
+    /**
+     * 第一人称戳刺：**只做前后送收**，不翻滚。
+     *
+     * <p>1.21.11 的 {@code firstPersonAttack} 是给「已经横持」的矛写的；1.20.1 这边矛的
+     * 基准姿势是斜着/竖着的，照抄它的 Y 轴角再叠一圈 Z 轴 75° 翻滚，看起来就是转矛而不是戳。
+     * 戳刺在屏幕坐标系里就是沿 -Z（正前方）进出，所以这里只留平移 + 一点点上挑。</p>
+     */
     public static void firstPersonAttack(float swing, PoseStack poseStack, HumanoidArm arm) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         float p1 = easeInOutSine(progress(swing, 0.0F, 0.05F));
         float p2 = easeOutBack(progress(swing, 0.05F, 0.2F));
         float p3 = easeInOutExpo(progress(swing, 0.4F, 1.0F));
         float level = Mth.clamp(p2 - p3, 0.0F, 1.0F);
-        poseStack.translate(
-                side * 0.1F * (p1 - p2),
-                -0.075F * (p1 - p3) + 0.05F * level,
-                0.65F * (p1 - p2));
-        poseStack.mulPose(Axis.YP.rotationDegrees(-70.0F * (p1 - p3)));
-        poseStack.translate(0.0F, 0.0F, -0.25F * (p3 - p2));
-        // 1.20.1 的持矛基准让矛在戳刺时保持竖直；沿视线滚 75° 把矛放平，
-        // 略微上抬让矛头落在准星附近；挥击结束再回到待机。
-        poseStack.mulPose(Axis.ZP.rotationDegrees(side * 75.0F * level));
+        // -Z 是正前方：矛头先猛送出去（0.2 前到达峰值），再在 0.4 后收回
+        poseStack.translate(side * 0.02F * level, 0.01F * level, -0.62F * level);
+        // 送出去时矛头略往上挑一点，收回来时回正
+        poseStack.mulPose(Axis.XP.rotationDegrees(-5.0F * level));
+        if (p1 > 0.0F) {
+            // 起手极短的一下前送，避免「瞬间跳出去」
+            poseStack.translate(0.0F, 0.0F, -0.06F * p1);
+        }
     }
 
     /** 第三人称：手持物品的压低/摇晃/放下。调用点在物品渲染之前（已经做完 hand transform）。 */

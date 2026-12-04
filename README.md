@@ -342,13 +342,11 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
   提示文案只说「激流与忠诚、引雷不能同时安装」，不扯附魔。
 - **材料自带特性**：`trident.head_traits`（配置）默认 末影黏晶 → 忠诚 I、紫水晶青铜 → 引雷 I、
   天空黏晶 → 激流 I；只对三叉戟生效（工具定义模块，不污染别的匠魂工具）。
-- **模型**：手里是 **3D** 的——`art/trident_model.py` 把原版 `TridentModel` 的五个盒子
-  （杆 + 横梁 + 三根齿）搬进物品模型 JSON，UV 按 `ModelPart.Cube` 的展开方式算；
-  贴图是原版 `textures/entity/trident.png` 去饱和成灰度，三个 tintindex（0 齿 / 1 横梁 / 2 杆）
-  各按一个材料的颜色染；手部/展示框的 display 变换直接取原版 `trident_in_hand` /
-  `trident_throwing`，所以第三人称姿势和手持偏移与原版一致。
-  部件图标仍是正面的三齿头（平面），部件台 pattern 是它的空心轮廓，三种铸模由
-  `art/cast_art.py` 从匠魂空白铸模里挖出型腔（和矛头同一套）。
+- **贴图**：工具贴图复用原版三叉戟图标（斜的：杆从左下到右上、叉齿在右上角），按颜色拆成三层灰度
+  （叉齿 / 缠带 / 杆），三个材料各自染色；部件图标是正面的三齿头，部件台 pattern 是它的空心轮廓，
+  三种铸模由 `art/cast_art.py` 从匠魂空白铸模里挖出型腔（和矛头同一套）。
+  3D 模型尝试过一版（照原版 TridentModel 的盒子搬进 JSON），实机手里/物品栏全都错位，已经回退；
+  要做 3D 得走 `IClientItemExtensions#getCustomRenderer` 那条路（原版就是这么渲染三叉戟的）。
 - **百科**：三叉戟进 `tconstruct:modifiable/special`，页面在 `tools/staff/futuretinker_trident.json`。
 - **判定**：18 条 GameTest，其中投掷是端到端的（`use → releaseUsing` 真的生成 `ThrownTool`、
   手里那把三叉戟离手），激流的发射/冷却/扣耐久也是真跑的（FakePlayer）。
