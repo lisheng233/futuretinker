@@ -136,8 +136,8 @@ public final class TridentCombatTests {
     public static void waterInertiaKeepsTheThrowMoving(GameTestHelper helper) {
         ToolStack iron = ToolStack.from(TridentTestSupport.ironTrident());
         float inertia = iron.getStats().get(ToolStats.WATER_INERTIA);
-        helper.assertTrue(inertia > 0.5F,
-                "三叉戟的水中惯性应该至少 0.5（不然入水立刻沉底），实际 " + inertia);
+        helper.assertTrue(inertia > 0.9F,
+                "三叉戟的水中惯性应该对齐原版（ThrownTrident#getWaterInertia = 0.99），实际 " + inertia);
         helper.succeed();
     }
 

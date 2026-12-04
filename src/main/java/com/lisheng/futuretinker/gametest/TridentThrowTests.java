@@ -103,8 +103,10 @@ public final class TridentThrowTests {
         double speed = player.getDeltaMovement().length();
         helper.assertTrue(speed >= 2.5D,
                 "3 级激流应该至少推到 2.5 格/tick（原版 3.0），实际 " + speed);
-        helper.assertTrue(player.getCooldowns().isOnCooldown(tool.getItem()),
-                "激流发射后应该有冷却（原版 20 tick）");
+        helper.assertTrue(player.isAutoSpinAttack(),
+                "激流应该进入旋转攻击（原版的表现：动作 + 路径伤害），实际 isAutoSpinAttack=false");
+        helper.assertFalse(player.getCooldowns().isOnCooldown(tool.getItem()),
+                "原版激流没有冷却，这里却上了冷却");
         int damageAfter = tool.getDamage();
         helper.assertTrue(damageAfter == damageBefore + 1,
                 "激流发射应该扣 1 点耐久（损伤 " + damageBefore + " -> " + damageAfter

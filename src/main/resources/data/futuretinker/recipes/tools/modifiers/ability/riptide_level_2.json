@@ -1,5 +1,5 @@
 {
-  "type": "tconstruct:multilevel_modifier",
+  "type": "tconstruct:modifier",
   "allow_crystal": true,
   "check_trait_level": true,
   "inputs": [
@@ -13,18 +13,11 @@
       "item": "minecraft:prismarine_shard"
     }
   ],
-  "levels": [
-    {
-      "level": {
-        "min": 2,
-        "max": 3
-      },
-      "slots": {
-        "upgrades": 1
-      }
-    }
-  ],
+  "level": 2,
   "result": "futuretinker:riptide",
+  "slots": {
+    "upgrades": 1
+  },
   "tools": [
     {
       "tag": "tconstruct:modifiable/special"

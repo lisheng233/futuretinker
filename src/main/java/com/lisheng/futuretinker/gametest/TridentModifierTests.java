@@ -28,10 +28,40 @@ public final class TridentModifierTests {
     public static void modifierRecipesAreLoaded(GameTestHelper helper) {
         for (String path : new String[] {
                 "tools/modifiers/ability/riptide_level_1",
-                "tools/modifiers/ability/riptide_levels_2_3"}) {
+                "tools/modifiers/ability/riptide_level_2",
+                "tools/modifiers/ability/riptide_level_3"}) {
             var id = FutureTinker.id(path);
             helper.assertTrue(helper.getLevel().getRecipeManager().byKey(id).isPresent(),
                     "强化配方没加载：" + id);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 三级激流是**三条独立配方**（1 级能力槽、2/3 级升级槽），和匠魂「幸运」同一个写法。
+     *
+     * <p>之前用一条 {@code multilevel_modifier} 只放 2–3 级，实机只升到 1 级；这里直接读我们的
+     * 配方 JSON，把等级和槽位钉死，防止再退回那个写法。</p>
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
+    public static void riptideRecipesCoverAllThreeLevels(GameTestHelper helper) {
+        String[][] expected = {
+                {"riptide_level_1", "1", "abilities"},
+                {"riptide_level_2", "2", "upgrades"},
+                {"riptide_level_3", "3", "upgrades"},
+        };
+        for (String[] row : expected) {
+            String path = "data/futuretinker/recipes/tools/modifiers/ability/" + row[0] + ".json";
+            String json = TridentBookTests.resourceForTest(path);
+            helper.assertTrue(json != null, "配方文件不存在：" + path);
+            var root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+            helper.assertTrue(root.get("level").getAsInt() == Integer.parseInt(row[1]),
+                    row[0] + " 的 level 应该是 " + row[1] + "，实际 " + root.get("level"));
+            helper.assertTrue(root.getAsJsonObject("slots").has(row[2]),
+                    row[0] + " 应该吃 " + row[2] + " 槽，实际 " + root.get("slots"));
+            helper.assertTrue(root.get("result").getAsString().equals("futuretinker:riptide"),
+                    row[0] + " 的结果强化不对：" + root.get("result"));
         }
         helper.succeed();
     }

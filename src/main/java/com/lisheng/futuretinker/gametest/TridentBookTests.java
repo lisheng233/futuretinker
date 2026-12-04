@@ -31,6 +31,10 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 public final class TridentBookTests {
     private TridentBookTests() {}
 
+    static String resourceForTest(String path) {
+        return resource(path);
+    }
+
     private static String resource(String path) {
         try (InputStream stream = TridentBookTests.class.getClassLoader().getResourceAsStream(path)) {
             return stream == null ? null : new String(stream.readAllBytes(), StandardCharsets.UTF_8);

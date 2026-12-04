@@ -137,7 +137,7 @@ gametest/TridentTests.java 等
   「只有激流」「激流+忠诚」「激流+引雷」「忠诚+引雷共存」都有断言；
 - M7.4 材料特性：`enderslime` 头自带忠诚 I、`TridentTraits` 表与配置；
 - M7.2 补：投掷端到端（`use → releaseUsing` 真的生成 `ThrownTool`、手中三叉戟离手）、
-  `water_inertia 0.9`（入水不沉底）、原版「抖包袱」成就补发；
+  `water_inertia 0.99`（对齐原版 ThrownTrident）、原版「抖包袱」成就补发；
   M7.3 补：激流的发射（3 级 ≥2.5 格/tick）、20 tick 冷却、扣 1 点耐久（FakePlayer 跑通）。
 
 **没验证到的（别当成已知）**

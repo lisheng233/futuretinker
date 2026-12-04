@@ -326,7 +326,7 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
   材料没声明时走内置经典表（22 种匠魂材料），再不行回落到原版 1.1 / 2.5。
 - **投掷**：直接挂匠魂的 `tconstruct:throwing` trait，投出的是匠魂的 `ThrownTool`
   （它本身继承原版 `ThrownTrident`），蓄力 10 tick 门槛、满蓄力速度 2.5 格/tick 与原版一致；
-  `tconstruct:water_inertia = 0.9` 让它在水里保持动量（没有这条会一入水就沉底）。
+  `tconstruct:water_inertia = 0.99`（原版 `ThrownTrident#getWaterInertia` 就是 0.99）让它在水里保持动量，没有这条会一入水就沉底。
 - **成就**：原版「抖包袱」判定伤害来源的直接实体是 `minecraft:trident`，而匠魂投出去的是
   `tconstruct:thrown_tool`，所以原版触发器不会响；投掷命中时由 `TridentCombat` 补发。
 - **忠诚 / 引雷**：复用匠魂自带的 `tconstruct:returning`（就是复返）/ `tconstruct:channeling` 强化与配方。
@@ -337,6 +337,7 @@ TOUGH（减速/中横扫）、LIGHT（快打/宽横扫）、NEUTRAL。
   匠魂的强化 JSON 没有 `incompatible` 字段，所以把校验挂在激流自己的
   `ValidateModifierHook` 上：装配后 `ToolStack#tryValidate()` 会报错，配方失败、
   **不会吞材料和能力槽**（之前用 mixin 拦 `addModifier`，结果是静默取消、材料照吞——踩过）。
+  提示文案只说「激流与忠诚、引雷不能同时安装」，不扯附魔。
 - **材料自带特性**：`trident.head_traits`（配置）默认 末影黏晶 → 忠诚 I、紫水晶青铜 → 引雷 I、
   天空黏晶 → 激流 I；只对三叉戟生效（工具定义模块，不污染别的匠魂工具）。
 - **贴图**：工具贴图直接复用原版三叉戟图标（斜的：杆从左下到右上、叉齿在右上角），按颜色拆成三层灰度（叉齿 / 缠带 / 杆），三个材料各自染色；部件图标是正面的三齿头，部件台 pattern 是它的空心轮廓，三种铸模由 `art/cast_art.py` 从匠魂空白铸模里挖出型腔（和矛头同一套）。

@@ -28,8 +28,10 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 /**
  * 激流（{@code futuretinker:riptide}）的行为模块。
  *
- * <p>原版是「水中/雨中蓄力 → 松手把自己发射出去」，这里照做，另外两个细节跟着原版：
- * 松手时还在水里/雨里才发射；按住不足 10 tick 不发射；发射后 20 tick 冷却并扣 1 点耐久。</p>
+ * <p>原版是「水中/雨中蓄力 → 松手把自己发射出去并进入旋转攻击」，这里照做：
+ * 松手时还在水里/雨里才发射；按住不足 10 tick 不发射；发射后进入 20 tick 旋转攻击
+ * （原版 riptide 的表现就是这段 spin attack，它负责动作、也负责对路径上的目标造成伤害），
+ * 并且**没有冷却**；每次发射扣 1 点耐久（创造模式不扣）。</p>
  *
  * <p>它必须抢在匠魂的投掷模块前面处理右键，所以 {@link #getPriority()} 比投掷模块高
  * （投掷模块的优先级是 0）。不在水里/雨里时直接 PASS，右键仍然走投掷。</p>
@@ -45,8 +47,8 @@ public final class TridentRiptideModule implements ModifierModule, GeneralIntera
     /** 原版蓄力门槛：10 tick。 */
     private static final int MIN_CHARGE = 10;
 
-    /** 原版冷却：20 tick。 */
-    private static final int COOLDOWN = 20;
+    /** 原版旋转攻击持续 20 tick（这就是 riptide 的「动作」，期间沿路径撞到的目标都吃伤害）。 */
+    private static final int SPIN_TICKS = 20;
 
     private final RecordLoadable<TridentRiptideModule> loader;
 
@@ -112,7 +114,7 @@ public final class TridentRiptideModule implements ModifierModule, GeneralIntera
         if (held < MIN_CHARGE) {
             return;
         }
-        if (!player.isInWaterOrRain() || player.isPassenger() || player.getCooldowns().isOnCooldown(tool.getItem())) {
+        if (!player.isInWaterOrRain() || player.isPassenger()) {
             return;
         }
         int level = Math.max(1, modifier.getLevel());
@@ -129,7 +131,8 @@ public final class TridentRiptideModule implements ModifierModule, GeneralIntera
         Vec3 look = player.getLookAngle();
         player.push(look.x * strength, look.y * strength, look.z * strength);
         player.hurtMarked = true;
-        player.getCooldowns().addCooldown(tool.getItem(), COOLDOWN);
+        // 原版就是 startAutoSpinAttack(20)：动作 + 路径伤害都由多出来的旋转攻击负责，没有冷却
+        player.startAutoSpinAttack(SPIN_TICKS);
         ToolDamageUtil.damage(tool, 1, player, player.getMainHandItem());
         if (player.onGround()) {
             player.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0.0D, 1.1999999D, 0.0D));

@@ -2,10 +2,10 @@
   "modifier_id": "futuretinker:riptide",
   "text": [
     {
-      "text": "Hold right-click underwater or in rain for at least 10 ticks, then release while still in water or rain to launch yourself along your look direction."
+      "text": "Hold right-click underwater or in rain for at least 10 ticks, then release to launch yourself along your look direction and enter a spin attack: mobs you touch while spinning take trident damage."
     },
     {
-      "text": "Launch speed is 3 * (1 + level) / 4 blocks/tick; 20 tick cooldown and 1 durability per use. On dry land right-click still throws the trident.",
+      "text": "Launch speed is 3 * (1 + level) / 4 blocks/tick; 1 durability per use, no cooldown.",
       "paragraph": true
     }
   ],

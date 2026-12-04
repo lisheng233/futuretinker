@@ -52,7 +52,7 @@
         "tconstruct:attack_damage": 6.0,
         "tconstruct:attack_speed": 1.1,
         "tconstruct:velocity": 1.0,
-        "tconstruct:water_inertia": 0.9
+        "tconstruct:water_inertia": 0.99
       }
     },
     {
