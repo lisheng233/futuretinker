@@ -42,7 +42,7 @@ public abstract class ItemInHandLayerMixin {
         // 绕着手的竖直轴翻 180°，矛头就朝前了（只动使用中的那一帧，待机姿势不变）。
         if (com.lisheng.futuretinker.trident.TridentContent.isTrident(stack)
                 && entity.isUsingItem() && entity.getUseItem() == stack) {
-            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F));
+            poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180.0F));
         }
 
         if (!(entity instanceof Player player) || !SpearContent.isSpear(stack)) {
