@@ -113,6 +113,30 @@ public final class TridentBookTests {
         }
     }
 
+    /**
+     * 物品模型必须是**UTF-8 的合法 JSON**，并且三张 layer 贴图都在。
+     *
+     * <p>踩过：用 PowerShell 的 {@code >} 重定向写 JSON，结果是 UTF-16LE + BOM，资源包读不了，
+     * 三叉戟在物品栏直接变成紫黑方块，但 Gradle 构建一点不报错。</p>
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
+    public static void tridentModelIsValidUtf8(GameTestHelper helper) {
+        String path = "assets/futuretinker/models/item/trident.json";
+        String json = resource(path);
+        helper.assertTrue(json != null, "物品模型不存在：" + path);
+        var root = JsonParser.parseString(json).getAsJsonObject();
+        var textures = root.getAsJsonObject("textures");
+        helper.assertTrue(textures != null, "物品模型没有 textures");
+        for (String layer : new String[] {"layer0", "layer1", "layer2"}) {
+            helper.assertTrue(textures.has(layer), "物品模型缺少 " + layer);
+            String tex = textures.get(layer).getAsString();
+            String expected = "assets/futuretinker/textures/" + tex.substring("futuretinker:".length()) + ".png";
+            helper.assertTrue(resource(expected) != null, "贴图不存在：" + expected);
+        }
+        helper.succeed();
+    }
+
     /** 工匠砧布局：4 个输入槽，坐标在匠魂布局坐标系里，且四个槽位置不重复。 */
     @PrefixGameTestTemplate(false)
     @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)

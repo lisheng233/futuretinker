@@ -107,26 +107,21 @@ public final class SpearAnimation {
     }
 
     /**
-     * 第一人称戳刺：**先把矛转到朝前，再沿视线送出去**。
+     * 第一人称戳刺：逐行照抄 1.21.11 {@code SpearAnimations.firstPersonAttack}。
      *
-     * <p>只做平移会让矛头朝上走，看起来是在往上举。1.20.1 的第一人称基准把矛画成竖直/斜持，
-     * 所以戳刺必须先把矛压到水平（绕屏幕 X 轴），矛头才会指向准星，然后才是 -Z 的那一下前送。</p>
+     * <p>反编译源（{@code .art-work/spear1211/hcz_src/hcz.java} 第 90~97 行）就是三段：
+     * 平移 {@code (side*0.1*(p4-p5), -0.075*(p4-p6), 0.65*(p4-p5))}、
+     * 绕 Y 轴 {@code -70*(p4-p6)}、再向前 {@code -0.25*(p6-p5)}。
+     * **没有** Z 轴翻滚，也不该只有一个平移——绕 Y 的那 70° 才是把矛头甩向正前方的那一下。</p>
      */
-    public static void firstPersonAttack(float swing, PoseStack poseStack, HumanoidArm arm) {
+    public static void firstPersonAttack(float attackProgress, PoseStack poseStack, HumanoidArm arm) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        float p1 = easeInOutSine(progress(swing, 0.0F, 0.05F));
-        float p2 = easeOutBack(progress(swing, 0.05F, 0.2F));
-        float p3 = easeInOutExpo(progress(swing, 0.4F, 1.0F));
-        float level = Mth.clamp(p2 - p3, 0.0F, 1.0F);
-        // 绕握把附近把矛从竖直压到朝前：矛头朝准星，而不是朝上
-        rotateAround(poseStack, Axis.XP.rotationDegrees(-85.0F * level), 0.0F, 0.35F, 0.0F);
-        // 压平之后沿视线送出去（-Z 是正前方），送出去时矛头略向上
-        poseStack.translate(side * 0.02F * level, 0.01F * level, -0.42F * level);
-        poseStack.mulPose(Axis.XP.rotationDegrees(8.0F * level));
-        if (p1 > 0.0F) {
-            // 起手极短的一下前送，避免「瞬间跳出去」
-            poseStack.translate(0.0F, 0.0F, -0.05F * p1);
-        }
+        float p4 = easeInOutSine(progress(attackProgress, 0.0F, 0.05F));
+        float p5 = easeOutBack(progress(attackProgress, 0.05F, 0.2F));
+        float p6 = easeInOutExpo(progress(attackProgress, 0.4F, 1.0F));
+        poseStack.translate(side * 0.1F * (p4 - p5), -0.075F * (p4 - p6), 0.65F * (p4 - p5));
+        poseStack.mulPose(Axis.YP.rotationDegrees(-70.0F * (p4 - p6)));
+        poseStack.translate(0.0F, 0.0F, -0.25F * (p6 - p5));
     }
 
     /** 第三人称：手持物品的压低/摇晃/放下。调用点在物品渲染之前（已经做完 hand transform）。 */
