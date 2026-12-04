@@ -132,10 +132,12 @@ gametest/TridentTests.java 等
 - M7.2 头部统计与投掷：`futuretinker:trident_head_module` 把材料攻速/初速度写进工具统计
   （铁 1.10 / velocity 1.25、玛玉灵 1.00 / 1.40），近战伤害与原版三叉戟对齐（8.0 vs 8.0 属性加成），
   攻速对齐，`tconstruct:throwing` trait 在位；
-- M7.3 强化：`futuretinker:impaling`、`futuretinker:riptide` 注册 + 三条配方；
-  不兼容双向拦截（mixin `ToolStack#addModifier`）与「忠诚 + 引雷共存」都有断言；
+- M7.3 强化：`futuretinker:riptide` 注册 + 两条配方；
+  不兼容改用 `ValidateModifierHook`（装配后 `tryValidate` 报错，不吞材料）、
+  「只有激流」「激流+忠诚」「激流+引雷」「忠诚+引雷共存」都有断言；
 - M7.4 材料特性：`enderslime` 头自带忠诚 I、`TridentTraits` 表与配置；
-- M7.2 补：投掷端到端（`use → releaseUsing` 真的生成 `ThrownTool`、手中三叉戟离手）；
+- M7.2 补：投掷端到端（`use → releaseUsing` 真的生成 `ThrownTool`、手中三叉戟离手）、
+  `water_inertia 0.9`（入水不沉底）、原版「抖包袱」成就补发；
   M7.3 补：激流的发射（3 级 ≥2.5 格/tick）、20 tick 冷却、扣 1 点耐久（FakePlayer 跑通）。
 
 **没验证到的（别当成已知）**

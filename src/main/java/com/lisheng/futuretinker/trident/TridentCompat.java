@@ -1,15 +1,17 @@
 package com.lisheng.futuretinker.trident;
 
+import net.minecraft.network.chat.Component;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 
 /**
  * 三叉戟强化之间的不兼容关系（对齐原版附魔冲突）。
  *
- * <p>原版：激流（Riptide）与忠诚（Loyalty）、引雷（Channeling）互斥；
- * 忠诚与引雷可以共存；穿刺没有冲突。匠魂的强化 JSON 没有 {@code incompatible} 字段，
- * 所以这一层由 {@link TridentCompatMixin} 在 {@code ToolStack#addModifier} 入口拦下来，
- * 两个方向都管。</p>
+ * <p>原版：激流（Riptide）与忠诚（Loyalty）、引雷（Channeling）互斥；忠诚与引雷可以共存。
+ * 匠魂的强化 JSON 没有 {@code incompatible} 字段，但配方在装配后会调用
+ * {@code ToolStack#tryValidate()}，所以把校验放进激流自己的
+ * {@code ValidateModifierHook}：工具上同时出现激流和忠诚/引雷时，装配**直接报错**，
+ * 不会吞材料、也不会吞能力槽。</p>
  */
 public final class TridentCompat {
     public static final ModifierId RIPTIDE = new ModifierId("futuretinker:riptide");
@@ -18,28 +20,20 @@ public final class TridentCompat {
 
     private TridentCompat() {}
 
-    /** 往带这些强化的三叉戟上加 {@code adding} 是否被拦。 */
-    public static boolean isBlocked(ModifierNBT modifiers, ModifierId adding) {
-        boolean hasRiptide = modifiers.getLevel(RIPTIDE) > 0;
-        boolean hasReturning = modifiers.getLevel(RETURNING) > 0;
-        boolean hasChanneling = modifiers.getLevel(CHANNELING) > 0;
-        if (adding.equals(RIPTIDE)) {
-            return hasReturning || hasChanneling;
+    /**
+     * 校验工具上的激流是否和忠诚/引雷共存。
+     *
+     * @return null 表示没问题；否则是给玩家看的中文/英文错误
+     */
+    public static Component validateRiptide(ModifierNBT modifiers) {
+        if (modifiers.getLevel(RIPTIDE) <= 0) {
+            return null;
         }
-        if (adding.equals(RETURNING) || adding.equals(CHANNELING)) {
-            return hasRiptide;
+        boolean returning = modifiers.getLevel(RETURNING) > 0;
+        boolean channeling = modifiers.getLevel(CHANNELING) > 0;
+        if (!returning && !channeling) {
+            return null;
         }
-        return false;
-    }
-
-    /** 给人看的冲突说明（tooltip / 测试消息共用）。 */
-    public static String describeConflict(ModifierId adding) {
-        if (adding.equals(RIPTIDE)) {
-            return "激流和忠诚/引雷互斥（原版附魔冲突）";
-        }
-        if (adding.equals(RETURNING) || adding.equals(CHANNELING)) {
-            return "带激流的三叉戟不能再装忠诚/引雷（原版附魔冲突）";
-        }
-        return "没有冲突";
+        return Component.translatable("tooltip.futuretinker.trident.incompatible");
     }
 }

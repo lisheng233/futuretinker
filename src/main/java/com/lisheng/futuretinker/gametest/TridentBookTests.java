@@ -21,7 +21,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
  * <ul>
  *   <li>头部材料特性：紫水晶青铜头造出来的三叉戟必须带「引雷 I」，
  *       同时部件 tooltip 也要能显示这条（见 {@code TridentHeadItem}）；</li>
- *   <li>大百科：激流/穿刺要挂进对应的 modifiers tag，并且页面文件存在（页面是按
+ *   <li>大百科：激流要挂进对应的 modifiers tag，并且页面文件存在（页面是按
  *       {@code <namespace>_<path>.json} 找的）；</li>
  *   <li>工匠砧：站台布局必须有 4 个输入槽，坐标落在匠魂的布局坐标系里
  *       （0..90 / 0..66，抄的是 cleaver 那套四部件布局）。</li>
@@ -56,18 +56,15 @@ public final class TridentBookTests {
         helper.succeed();
     }
 
-    /** 两种新强化都要挂进大百科的 tag，并且页面文案文件都在（中英各一份）。 */
+    /** 激流要挂进大百科的 tag，并且页面文案文件都在（中英各一份）。 */
     @PrefixGameTestTemplate(false)
     @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
-    public static void encyclopediaListsTheNewModifiers(GameTestHelper helper) {
+    public static void encyclopediaListsRiptide(GameTestHelper helper) {
         checkTag(helper, "abilities/interaction", "futuretinker:riptide");
-        checkTag(helper, "upgrades/damage", "futuretinker:impaling");
 
         for (String page : new String[] {
                 "assets/tconstruct/book/encyclopedia/zh_cn/abilities/interact/futuretinker_riptide.json",
-                "assets/tconstruct/book/encyclopedia/en_us/abilities/interact/futuretinker_riptide.json",
-                "assets/tconstruct/book/encyclopedia/zh_cn/upgrades/damage/futuretinker_impaling.json",
-                "assets/tconstruct/book/encyclopedia/en_us/upgrades/damage/futuretinker_impaling.json"}) {
+                "assets/tconstruct/book/encyclopedia/en_us/abilities/interact/futuretinker_riptide.json"}) {
             String json = resource(page);
             helper.assertTrue(json != null, "百科页面不存在：" + page);
             JsonObject root = JsonParser.parseString(json).getAsJsonObject();

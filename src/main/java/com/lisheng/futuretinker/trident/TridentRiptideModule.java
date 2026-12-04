@@ -2,6 +2,7 @@ package com.lisheng.futuretinker.trident;
 
 import com.lisheng.futuretinker.FutureTinker;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -14,6 +15,7 @@ import slimeknights.mantle.data.loadable.record.RecordLoadable;
 import slimeknights.mantle.data.loadable.record.SingletonLoader;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
+import slimeknights.tconstruct.library.modifiers.hook.build.ValidateModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.GeneralInteractionModifierHook;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.InteractionSource;
 import slimeknights.tconstruct.library.modifiers.hook.interaction.UsingToolModifierHook;
@@ -31,9 +33,12 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
  *
  * <p>它必须抢在匠魂的投掷模块前面处理右键，所以 {@link #getPriority()} 比投掷模块高
  * （投掷模块的优先级是 0）。不在水里/雨里时直接 PASS，右键仍然走投掷。</p>
+ *
+ * <p>同时兼任 {@link ValidateModifierHook}：工具上同时有激流和忠诚/引雷时，
+ * 装配会直接报错（见 {@link TridentCompat}）。</p>
  */
 public final class TridentRiptideModule implements ModifierModule, GeneralInteractionModifierHook,
-        UsingToolModifierHook {
+        UsingToolModifierHook, ValidateModifierHook {
     private static final RecordLoadable<TridentRiptideModule> LOADER =
             new SingletonLoader<>(TridentRiptideModule::new);
 
@@ -60,13 +65,19 @@ public final class TridentRiptideModule implements ModifierModule, GeneralIntera
 
     @Override
     public List<ModuleHook<?>> getDefaultHooks() {
-        return HookProvider.defaultHooks(ModifierHooks.GENERAL_INTERACT, ModifierHooks.TOOL_USING);
+        return HookProvider.defaultHooks(ModifierHooks.GENERAL_INTERACT, ModifierHooks.TOOL_USING,
+                ModifierHooks.VALIDATE);
     }
 
     @Override
     public Integer getPriority() {
         // 投掷模块（tconstruct:throwing）是 0；激流要在水里抢走右键
         return 150;
+    }
+
+    @Override
+    public Component validate(IToolStackView tool, ModifierEntry modifier) {
+        return TridentCompat.validateRiptide(tool.getModifiers());
     }
 
     @Override

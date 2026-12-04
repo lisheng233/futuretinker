@@ -46,8 +46,6 @@
   "modifier.futuretinker.riptide": "Riptide",
   "modifier.futuretinker.riptide.flavor": "Charge underwater or in the rain, then launch yourself.",
   "modifier.futuretinker.riptide.description": "Hold right-click for at least 10 ticks, then release while in water or rain to launch along your look direction. 20 tick cooldown, costs 1 durability. Incompatible with returning and channeling.",
-  "modifier.futuretinker.impaling": "Impaling",
-  "modifier.futuretinker.impaling.flavor": "For everything that swims.",
-  "modifier.futuretinker.impaling.description": "Each level deals 2.5 extra damage to aquatic mobs, on both melee and thrown hits.",
-  "tooltip.futuretinker.trident_head.trait": "Trident head trait: %s %s"
+  "tooltip.futuretinker.trident_head.trait": "Trident head trait: %s %s",
+  "tooltip.futuretinker.trident.incompatible": "Riptide is incompatible with returning and channeling"
 }

@@ -127,6 +127,20 @@ public final class TridentCombatTests {
         helper.succeed();
     }
 
+    /**
+     * 水中惯性：匠魂投掷模块会把 {@code tconstruct:water_inertia} 交给投掷实体，
+     * 没这个统计的三叉戟一入水就立刻沉底（用户实测反馈）。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
+    public static void waterInertiaKeepsTheThrowMoving(GameTestHelper helper) {
+        ToolStack iron = ToolStack.from(TridentTestSupport.ironTrident());
+        float inertia = iron.getStats().get(ToolStats.WATER_INERTIA);
+        helper.assertTrue(inertia > 0.5F,
+                "三叉戟的水中惯性应该至少 0.5（不然入水立刻沉底），实际 " + inertia);
+        helper.succeed();
+    }
+
     /** 三叉戟的耐久是材料决定的，但必须真的存在（不然投掷/命中扣耐久会直接坏）。 */
     @PrefixGameTestTemplate(false)
     @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
