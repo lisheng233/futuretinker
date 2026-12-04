@@ -107,11 +107,10 @@ public final class SpearAnimation {
     }
 
     /**
-     * 第一人称戳刺：**只做前后送收**，不翻滚。
+     * 第一人称戳刺：**先把矛转到朝前，再沿视线送出去**。
      *
-     * <p>1.21.11 的 {@code firstPersonAttack} 是给「已经横持」的矛写的；1.20.1 这边矛的
-     * 基准姿势是斜着/竖着的，照抄它的 Y 轴角再叠一圈 Z 轴 75° 翻滚，看起来就是转矛而不是戳。
-     * 戳刺在屏幕坐标系里就是沿 -Z（正前方）进出，所以这里只留平移 + 一点点上挑。</p>
+     * <p>只做平移会让矛头朝上走，看起来是在往上举。1.20.1 的第一人称基准把矛画成竖直/斜持，
+     * 所以戳刺必须先把矛压到水平（绕屏幕 X 轴），矛头才会指向准星，然后才是 -Z 的那一下前送。</p>
      */
     public static void firstPersonAttack(float swing, PoseStack poseStack, HumanoidArm arm) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
@@ -119,13 +118,14 @@ public final class SpearAnimation {
         float p2 = easeOutBack(progress(swing, 0.05F, 0.2F));
         float p3 = easeInOutExpo(progress(swing, 0.4F, 1.0F));
         float level = Mth.clamp(p2 - p3, 0.0F, 1.0F);
-        // -Z 是正前方：矛头先猛送出去（0.2 前到达峰值），再在 0.4 后收回
-        poseStack.translate(side * 0.02F * level, 0.01F * level, -0.62F * level);
-        // 送出去时矛头略往上挑一点，收回来时回正
-        poseStack.mulPose(Axis.XP.rotationDegrees(-5.0F * level));
+        // 绕握把附近把矛从竖直压到朝前：矛头朝准星，而不是朝上
+        rotateAround(poseStack, Axis.XP.rotationDegrees(-85.0F * level), 0.0F, 0.35F, 0.0F);
+        // 压平之后沿视线送出去（-Z 是正前方），送出去时矛头略向上
+        poseStack.translate(side * 0.02F * level, 0.01F * level, -0.42F * level);
+        poseStack.mulPose(Axis.XP.rotationDegrees(8.0F * level));
         if (p1 > 0.0F) {
             // 起手极短的一下前送，避免「瞬间跳出去」
-            poseStack.translate(0.0F, 0.0F, -0.06F * p1);
+            poseStack.translate(0.0F, 0.0F, -0.05F * p1);
         }
     }
 
@@ -146,7 +146,7 @@ public final class SpearAnimation {
                         70.0F * (p.raise - p.raiseBack) - 40.0F * (p6 - p7)),
                 0.0F, -0.03125F, 0.125F);
         rotateAround(poseStack, Axis.YP.rotationDegrees(
-                        side * 90.0F * (p.raise - p.sway + 3.0F * p7 + p6)),
+                        side * 90.0F * (p.raise - p.sway + 3.0F * p7 + p6) + 180.0F),
                 0.0F, 0.0F, 0.125F);
     }
 
