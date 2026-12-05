@@ -152,9 +152,8 @@ public final class SpearAnimation {
         }
         float p6 = easeInQuad(progress(attack, 0.05F, 0.2F));
         float p7 = easeInOutExpo(progress(attack, 0.4F, 1.0F));
-        // 上一版绕 Z 转 90°，结果矛躺到了 Z 轴上（指向前后）。要的是 X 轴（水平横放），
-        // 所以改成绕 Y 转 ±90°：Y +90 把 Z 轴映射到 X 轴。
-        poseStack.mulPose(Axis.YP.rotationDegrees(arm == HumanoidArm.RIGHT ? 90.0F : -90.0F));
+        // 长轴朝向交给手持模型（spear_in_hand_attack.json）在 display 里解决：
+        // 动画里绕 Z 会落到 Z 轴、绕 Y 又留在 YZ 平面，所以这里不再手动翻轴。
         rotateAround(poseStack, Axis.XP.rotationDegrees(70.0F * (p6 - p7)),
                 0.0F, -0.125F, 0.125F);
         poseStack.translate(0.0F, SpearCharge.FORWARD_MOVEMENT * (p6 - p7), 0.0F);

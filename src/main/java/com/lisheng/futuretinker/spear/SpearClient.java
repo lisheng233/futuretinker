@@ -41,6 +41,10 @@ public final class SpearClient {
     private static final ModelResourceLocation CHARGE_HAND_MODEL =
             new ModelResourceLocation(FutureTinker.id("spear_in_hand_charge"), "inventory");
 
+    /** 攻击/挖掘专用：第三人称把 sprite 的对角转成水平，矛长轴落在 X 轴上。 */
+    private static final ModelResourceLocation ATTACK_HAND_MODEL =
+            new ModelResourceLocation(FutureTinker.id("spear_in_hand_attack"), "inventory");
+
     private SpearClient() {}
 
     public static void register(IEventBus modBus) {
@@ -59,9 +63,15 @@ public final class SpearClient {
      */
     public static void renderHandModel(LivingEntity entity, ItemStack stack, ItemDisplayContext context,
             boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int light) {
-        renderHandModel(entity, stack, context, leftHand, poseStack, buffer, light,
-                entity instanceof net.minecraft.world.entity.player.Player player
-                        && SpearClientState.isCharging(player) ? CHARGE_HAND_MODEL : HAND_MODEL);
+        ModelResourceLocation location = HAND_MODEL;
+        if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            if (SpearClientState.isCharging(player)) {
+                location = CHARGE_HAND_MODEL;
+            } else if (player.swinging) {
+                location = ATTACK_HAND_MODEL;
+            }
+        }
+        renderHandModel(entity, stack, context, leftHand, poseStack, buffer, light, location);
     }
 
     /** 指定用哪套手持模型渲染（蓄力时用 {@link #CHARGE_HAND_MODEL}）。 */
