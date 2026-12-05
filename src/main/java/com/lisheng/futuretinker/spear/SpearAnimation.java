@@ -152,6 +152,9 @@ public final class SpearAnimation {
         }
         float p6 = easeInQuad(progress(attack, 0.05F, 0.2F));
         float p7 = easeInOutExpo(progress(attack, 0.4F, 1.0F));
+        // 矛在手里是竖着的（长轴沿 Y）；戳刺要把它放平（长轴转到 X），
+        // 直接做前送的话矛是「竖着往前推」，看起来像在往上举。
+        poseStack.mulPose(Axis.ZP.rotationDegrees(arm == HumanoidArm.RIGHT ? -90.0F : 90.0F));
         rotateAround(poseStack, Axis.XP.rotationDegrees(70.0F * (p6 - p7)),
                 0.0F, -0.125F, 0.125F);
         poseStack.translate(0.0F, SpearCharge.FORWARD_MOVEMENT * (p6 - p7), 0.0F);
