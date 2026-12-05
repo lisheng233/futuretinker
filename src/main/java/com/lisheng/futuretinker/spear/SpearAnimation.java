@@ -152,12 +152,11 @@ public final class SpearAnimation {
         }
         float p6 = easeInQuad(progress(attack, 0.05F, 0.2F));
         float p7 = easeInOutExpo(progress(attack, 0.4F, 1.0F));
-        // 长轴朝向由手持模型（spear_in_hand_attack.json）的 display 决定：
-        // 推演出来的长轴是模型空间 (0.423, 0, -0.906)（左前、水平），
-        // 换算回手部坐标系就是 (-0.423, 0, 0.906)，所以戳刺只沿这个方向前送，
-        // 不再做 70° 的 X 轴旋转（那会让矛在 YZ 平面里从脑后挥到脑前）。
+        // 长轴朝向由手持模型的 display 决定（模型空间 (0.423, 0, -0.906)，水平偏左前），
+        // 在手臂 -70° 的姿势下换算回手部坐标系是 (-0.423, -0.31, 0.852)，
+        // 所以戳刺只沿这个方向前送，不再做任何绕轴翻滚。
         float k = SpearCharge.FORWARD_MOVEMENT * (p6 - p7);
-        poseStack.translate(-0.423F * k, 0.0F, 0.906F * k);
+        poseStack.translate(-0.423F * k, -0.31F * k, 0.852F * k);
     }
 
     /** 第三人称手臂：把主手抬到向前的持矛姿势，并按原版加疲劳摇晃。 */
@@ -171,16 +170,17 @@ public final class SpearAnimation {
         ModelPart off = rightHanded ? leftArm : rightArm;
         int side = rightHanded ? 1 : -1;
 
-        // 左键攻击 / 挖掘：原版给的是「挥砍」的手臂上下摆，长矛要做成**向前平举的戳刺**。
-        // swing 进度用对称的正弦，getAttackAnim 是 0→1 还是 1→0 都不影响形状。
+        // 非蓄力：手臂常态就前举 70°（先把手的位置定下来），长矛是水平持握；
+        // 左键/挖掘时在同一姿势上再做一次前压。不这么做的话待机手臂垂着，
+        // 矛在手里就是竖的（用户看到的「始终在 Y 轴」）。
         if (!SpearClientState.isCharging(player)) {
-            if (!player.swinging) {
-                return;
+            float punch = 0.0F;
+            if (player.swinging) {
+                float swing = Mth.clamp(player.getAttackAnim(
+                        net.minecraft.client.Minecraft.getInstance().getFrameTime()), 0.0F, 1.0F);
+                punch = Mth.sin(PI * swing);          // 0 → 1 → 0，方向无关
             }
-            float swing = Mth.clamp(player.getAttackAnim(
-                    net.minecraft.client.Minecraft.getInstance().getFrameTime()), 0.0F, 1.0F);
-            float punch = Mth.sin(PI * swing);
-            main.xRot = -PI / 2.0F - 0.18F * punch;   // 平举向前，刺出时再往前压一点
+            main.xRot = -70.0F * DEG - 12.0F * DEG * punch;
             main.yRot = 0.0F;
             main.zRot = 0.0F;
             return;
