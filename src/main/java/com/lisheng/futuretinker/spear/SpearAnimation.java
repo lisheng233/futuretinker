@@ -152,11 +152,12 @@ public final class SpearAnimation {
         }
         float p6 = easeInQuad(progress(attack, 0.05F, 0.2F));
         float p7 = easeInOutExpo(progress(attack, 0.4F, 1.0F));
-        // 长轴朝向交给手持模型（spear_in_hand_attack.json）在 display 里解决：
-        // 动画里绕 Z 会落到 Z 轴、绕 Y 又留在 YZ 平面，所以这里不再手动翻轴。
-        rotateAround(poseStack, Axis.XP.rotationDegrees(70.0F * (p6 - p7)),
-                0.0F, -0.125F, 0.125F);
-        poseStack.translate(0.0F, SpearCharge.FORWARD_MOVEMENT * (p6 - p7), 0.0F);
+        // 长轴朝向由手持模型（spear_in_hand_attack.json）的 display 决定：
+        // 推演出来的长轴是模型空间 (0.423, 0, -0.906)（左前、水平），
+        // 换算回手部坐标系就是 (-0.423, 0, 0.906)，所以戳刺只沿这个方向前送，
+        // 不再做 70° 的 X 轴旋转（那会让矛在 YZ 平面里从脑后挥到脑前）。
+        float k = SpearCharge.FORWARD_MOVEMENT * (p6 - p7);
+        poseStack.translate(-0.423F * k, 0.0F, 0.906F * k);
     }
 
     /** 第三人称手臂：把主手抬到向前的持矛姿势，并按原版加疲劳摇晃。 */
