@@ -37,6 +37,10 @@ public final class SpearClient {
     private static final ModelResourceLocation HAND_MODEL =
             new ModelResourceLocation(FutureTinker.id("spear_in_hand"), "inventory");
 
+    /** 蓄力专用：同一套贴图，只有第三人称的 yaw 差 180°（矛头朝前，不靠动画里硬翻）。 */
+    private static final ModelResourceLocation CHARGE_HAND_MODEL =
+            new ModelResourceLocation(FutureTinker.id("spear_in_hand_charge"), "inventory");
+
     private SpearClient() {}
 
     public static void register(IEventBus modBus) {
@@ -55,8 +59,17 @@ public final class SpearClient {
      */
     public static void renderHandModel(LivingEntity entity, ItemStack stack, ItemDisplayContext context,
             boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int light) {
+        renderHandModel(entity, stack, context, leftHand, poseStack, buffer, light,
+                entity instanceof net.minecraft.world.entity.player.Player player
+                        && SpearClientState.isCharging(player) ? CHARGE_HAND_MODEL : HAND_MODEL);
+    }
+
+    /** 指定用哪套手持模型渲染（蓄力时用 {@link #CHARGE_HAND_MODEL}）。 */
+    public static void renderHandModel(LivingEntity entity, ItemStack stack, ItemDisplayContext context,
+            boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int light,
+            ModelResourceLocation location) {
         Minecraft minecraft = Minecraft.getInstance();
-        BakedModel model = minecraft.getModelManager().getModel(HAND_MODEL);
+        BakedModel model = minecraft.getModelManager().getModel(location);
         if (model == minecraft.getModelManager().getMissingModel()) {
             minecraft.getItemRenderer().renderStatic(entity, stack, context, leftHand, poseStack,
                     buffer, entity.level(), light, OverlayTexture.NO_OVERLAY,

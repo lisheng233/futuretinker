@@ -141,7 +141,7 @@ public final class SpearAnimation {
                         70.0F * (p.raise - p.raiseBack) - 40.0F * (p6 - p7)),
                 0.0F, -0.03125F, 0.125F);
         rotateAround(poseStack, Axis.YP.rotationDegrees(
-                        side * 90.0F * (p.raise - p.sway + 3.0F * p7 + p6) + 180.0F),
+                        side * 90.0F * (p.raise - p.sway + 3.0F * p7 + p6)),
                 0.0F, 0.0F, 0.125F);
     }
 
