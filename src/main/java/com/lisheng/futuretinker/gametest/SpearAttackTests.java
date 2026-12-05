@@ -3,6 +3,7 @@ package com.lisheng.futuretinker.gametest;
 import com.google.common.collect.Multimap;
 import com.lisheng.futuretinker.FutureTinker;
 import com.lisheng.futuretinker.spear.SpearAttack;
+import com.lisheng.futuretinker.spear.SpearCharge;
 import com.lisheng.futuretinker.spear.SpearItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -144,6 +145,37 @@ public final class SpearAttackTests {
         helper.assertTrue(near.getHealth() < nearHealth && far.getHealth() < farHealth,
                 "一次戳刺没有同时打到前方两个目标（原版长矛可以命中多个目标）：近 "
                         + nearHealth + "->" + near.getHealth() + "，远 " + farHealth + "->" + far.getHealth());
+        helper.succeed();
+    }
+
+    /** 戳刺射程必须封顶在 4.5 格（创造 6.5）：站在 5 格外的僵尸不能被扫到。 */
+    @PrefixGameTestTemplate(false)
+    @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
+    public static void jabReachIsCappedAtFourPointFive(GameTestHelper helper) {
+        // makeMockPlayer 是创造模式（触及 6.5），这里要测生存的 4.5，所以用 FakePlayer
+        Player player = net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        player.moveTo(base.getX() + 0.5D, base.getY() + 40.0D, base.getZ() + 0.5D, -90.0F, 0.0F);
+        player.setItemInHand(InteractionHand.MAIN_HAND, SpearTestSupport.ironSpear());
+        SpearTestSupport.forceFullCharge(player);
+        player.setYRot(-90.0F);
+        player.setXRot(0.0F);
+
+        Zombie far = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        far.setNoAi(true);
+        far.moveTo(player.getX() + 5.0D, player.getY(), player.getZ(), 0.0F, 0.0F);
+        float health = far.getHealth();
+        SpearAttack.sweep(player, null);
+        helper.assertTrue(far.getHealth() >= health,
+                "5 格外的僵尸不该被戳到（射程上限 " + SpearCharge.MAX_REACH + " 格）");
+
+        Zombie near = helper.spawn(EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        near.setNoAi(true);
+        near.moveTo(player.getX() + 4.0D, player.getY(), player.getZ(), 0.0F, 0.0F);
+        float nearHealth = near.getHealth();
+        SpearAttack.sweep(player, null);
+        helper.assertTrue(near.getHealth() < nearHealth,
+                "4 格内的僵尸应该被戳到（射程上限 " + SpearCharge.MAX_REACH + " 格）");
         helper.succeed();
     }
 

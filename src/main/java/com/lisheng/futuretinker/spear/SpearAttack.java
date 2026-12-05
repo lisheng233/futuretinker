@@ -107,7 +107,9 @@ public final class SpearAttack {
         }
         ItemStack stack = player.getMainHandItem();
         Vec3 eye = player.getEyePosition();
-        double reach = player.getEntityReach();
+        // 拿矛的戳刺射程是固定的 2.0 ~ 4.5 格（创造 6.5），和原版一样；
+        // 不能用 getEntityReach()：那会把属性/强化给的触及叠进来，实测会到 7 格。
+        double reach = player.isCreative() ? SpearCharge.MAX_CREATIVE_REACH : SpearCharge.MAX_REACH;
         Vec3 end = eye.add(player.getLookAngle().scale(reach));
 
         List<LivingEntity> candidates = player.level().getEntitiesOfClass(

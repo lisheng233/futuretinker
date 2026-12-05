@@ -119,8 +119,9 @@ public final class SpearAnimation {
         float p4 = easeInOutSine(progress(attackProgress, 0.0F, 0.05F));
         float p5 = easeOutBack(progress(attackProgress, 0.05F, 0.2F));
         float p6 = easeInOutExpo(progress(attackProgress, 0.4F, 1.0F));
+        // 矛的基准朝向已经在模型 display 里摆正（长轴朝准星），
+        // 这里只做原版的前送；原来的 -70° 偏航会把矛甩到左后方。
         poseStack.translate(side * 0.1F * (p4 - p5), -0.075F * (p4 - p6), 0.65F * (p4 - p5));
-        poseStack.mulPose(Axis.YP.rotationDegrees(-70.0F * (p4 - p6)));
         poseStack.translate(0.0F, 0.0F, -0.25F * (p6 - p5));
     }
 
