@@ -45,6 +45,75 @@ handle_fatigue_bonus_ticks = 10.0    # 手柄耐久修正换算出的窗口 tick
 `base_attack_damage`/`base_attack_speed` 默认值与工具定义 JSON 对齐；改配置即可，
 不需要改 datapack。若同时改了 JSON 的 base_stats，配置的差额会相对内置默认值再叠一层。
 
+## 长矛动画（全部可调）
+
+所有矛的动画方向/数值、以及戳刺判定，都在 `[spear.animation]` 里，游戏内可以用
+**Configured** 直接调（客户端动画改完重连即可，判定相关重进世界）。
+
+```toml
+[spear.animation]
+# ---- 手臂 ----
+arm_idle_x_rot = -70.0            # 非蓄力时主手 X 轴角度；-90=水平前举，-70=略抬起
+arm_attack_x_rot_delta = -12.0    # 左键/挖掘时再叠加的角度（负=更往前压）
+
+# ---- 第一人称：蓄力（系数乘以原版的 raise/lower/sway 进度）----
+fp_use_side = 0.15                # 左右平移
+fp_use_lower_side = -0.05
+fp_use_sway_side = -0.1
+fp_use_sway_fast_side = 0.005
+fp_use_up = -0.075                # 上下平移
+fp_use_middle_up = 0.075
+fp_use_sway_fast_up = 0.01
+fp_use_start_forward = 0.05       # 前后平移
+fp_use_lower_forward = -0.05
+fp_use_sway_slow_forward = 0.005
+fp_use_extra_side = 0.08          # 抬起时额外往手侧收
+fp_use_extra_forward = -0.06      # 抬起时额外往前
+fp_use_x_raise = -65.0            # 绕 X 压平的角度（抬起 / 力竭 / 回抬 / 快摇）
+fp_use_x_lower = -35.0
+fp_use_x_back = 100.0
+fp_use_x_sway = -0.5
+fp_use_yaw = 90.0                 # 绕 -Y 把矛头收到准星附近
+fp_use_yaw_sway = 2.0
+fp_use_pivot_y = 0.1              # 旋转支点
+fp_use_pivot_x = 0.15
+
+# ---- 第一人称：戳刺 ----
+fp_attack_side = 0.1              # 起手平移（左右/上下/前后）
+fp_attack_up = -0.075
+fp_attack_forward = 0.65
+fp_attack_push = -0.25            # 收尾沿视线再送出去（负=往前）
+
+# ---- 第三人称：蓄力 ----
+tp_use_forward = 0.38             # 压低时整根矛往前的位移
+tp_use_x_raise = 70.0             # 绕 X 放平的角度
+tp_use_x_swing = -40.0            # 挥动阶段的角度
+tp_use_yaw = 90.0                 # 绕 Y 摆动（按手取反）
+tp_use_yaw_extra = 3.0
+tp_use_pivot_x = -0.03125         # 旋转支点
+tp_use_pivot_z = 0.125
+
+# ---- 第三人称：戳刺 ----
+tp_attack_x_rot = 0.0             # 绕 X 前压角度（0 = 只平移；调大就会变成「从脑后挥到脑前」）
+tp_attack_tx = -0.423             # 平移方向（手部坐标系分量，水平偏左前）
+tp_attack_ty = -0.31
+tp_attack_tz = 0.852
+
+# ---- 戳刺判定 ----
+jab_min_range = 2.0               # 能打到的最短距离
+jab_reach = 4.5                   # 射程上限（原版长矛 4.5）
+jab_creative_reach = 6.5          # 创造模式射程上限
+jab_hitbox_margin = 0.125         # 命中判定给目标碰撞箱放大的量
+```
+
+**调参提示**
+
+- 想让矛更「放平」：调 `arm_idle_x_rot`（-90 是水平）与手持模型无关，模型朝向在
+  `spear_in_hand*.json` 的 `display` 里；
+- 想让第三人称戳刺变成「挥砍」：把 `tp_attack_x_rot` 调大（70 就是原来的从脑后挥到脑前）；
+- 方向反了（往后缩）：把 `tp_attack_tx/ty/tz` 三个分量同时取反；
+- 射程：`jab_reach` 与 `jab_creative_reach` 是硬上限，`reach_bonus` 只影响准星选取。
+
 ## 狼牙棒基值
 
 ```toml
