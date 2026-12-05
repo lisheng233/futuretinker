@@ -280,6 +280,7 @@ public final class FutureTinkerConfig {
                 "戳刺命中判定给目标碰撞箱放大的量（格）。");
 
         builder.pop();
+        builder.pop();
 
 
         builder.comment(
