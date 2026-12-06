@@ -44,8 +44,18 @@ public abstract class ItemInHandRendererMixin {
             return;
         }
         boolean charging = SpearClientInput.isCharging();
-        if (!charging && swingProgress <= 0.0F) {
-            return;
+        float attackProgress = 0.0F;
+        if (!charging) {
+            // 三种左键情况（空气 / 实体 / 按住挖方块）统一走我们自己的时钟：
+            // 一次完整 6 tick 的前刺，播放期间不会被下一 tick 的 swing 打断。
+            if (player.swinging) {
+                com.lisheng.futuretinker.spear.SpearSwingClock.maybeStart(player, partialTicks);
+            }
+            attackProgress = com.lisheng.futuretinker.spear.SpearSwingClock.progress(player, partialTicks);
+            if (!player.swinging && (attackProgress <= 0.0F || attackProgress >= 1.0F)) {
+                // 没在戳也没在挥：交回原版
+                return;
+            }
         }
 
         HumanoidArm arm = player.getMainArm();
@@ -59,7 +69,7 @@ public abstract class ItemInHandRendererMixin {
                     SpearClientInput.chargeTicks() + partialTicks, arm, stack);
         } else {
             this.applyItemArmTransform(poseStack, arm, equipProgress);
-            SpearAnimation.firstPersonAttack(swingProgress, poseStack, arm);
+            SpearAnimation.firstPersonAttack(attackProgress, poseStack, arm);
         }
         boolean right = arm == HumanoidArm.RIGHT;
         com.lisheng.futuretinker.spear.SpearClient.renderHandModel(player, stack,
