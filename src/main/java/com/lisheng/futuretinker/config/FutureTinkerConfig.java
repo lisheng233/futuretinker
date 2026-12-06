@@ -85,12 +85,6 @@ public final class FutureTinkerConfig {
     private static final java.util.Map<String, ForgeConfigSpec.DoubleValue> SPEAR_ANIM =
             new java.util.LinkedHashMap<>();
 
-    /** 直接从 TOML 文件读到的动画数值；文件改了就刷新，不依赖 Forge 的重载时机。 */
-    private static volatile Map<String, Double> spearAnimFileValues = Map.of();
-    private static volatile long spearAnimFileStamp = -1L;
-    private static volatile long spearAnimLastCheckNanos = 0L;
-    private static final long SPEAR_ANIM_RECHECK_NANOS = 250_000_000L;
-
 
     private static final ForgeConfigSpec.DoubleValue MACE_BASE_DAMAGE;
     private static final ForgeConfigSpec.DoubleValue MACE_BASE_SPEED;
@@ -186,95 +180,108 @@ public final class FutureTinkerConfig {
                 .defineInRange("handle_fatigue_bonus_ticks", 10.0D, 0.0D, 100.0D);
 
         builder.comment(
-                "长矛动画的方向与数值，按「人称 → 阶段」分组；每条注释开头的【】写明了人称和阶段。",
-                "单位：平移=格、角度=度、系数=无单位。游戏内用 Configured 直接改，客户端动画改完重连即可。",
-                "左撇子方向自动取反；三个 tp_attack 分量同时取反会让戳刺变成往后缩。")
+                "长矛动画的方向与数值。单位：平移=格、角度=度、系数=无单位。",
+                "每条注释开头的【】写明了人称和阶段：手臂 / 第一人称·右键蓄力 / 第一人称·左键戳刺 /",
+                "第三人称·右键蓄力 / 第三人称·左键戳刺·挖掘 / 左键戳刺判定。",
+                "全部可以在游戏里用 Configured 直接调；左撇子的左右方向会自动取反。")
                 .push("animation");
-        spearAnim(builder, "arm.idle_x_rot", 15.0D, -180.0D, 180.0D,
-                "【手臂·两人称共用·待机】主手 X 轴角度（度）。-90=水平前举，-70=略抬起；越小越往前。");
-        spearAnim(builder, "arm.attack_x_rot_delta", -45.0D, -90.0D, 90.0D,
-                "【手臂·两人称共用·左键/挖掘】在上一条基础上叠加的角度（负=戳出时更往前压）。");
-        spearAnim(builder, "first_person.use.side", 0.15D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】左右平移系数（乘抬手进度）。");
-        spearAnim(builder, "first_person.use.lower_side", -0.05D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·力竭下压阶段】左右平移系数（乘力竭进度）。");
-        spearAnim(builder, "first_person.use.sway_side", -0.1D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·疲劳摇晃阶段】左右平移系数（乘摇晃进度）。");
-        spearAnim(builder, "first_person.use.sway_fast_side", 0.005D, -1.0D, 1.0D,
-                "【第一人称·右键蓄力·疲劳摇晃（快摇）】左右平移系数。");
-        spearAnim(builder, "first_person.use.up", 0.0D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】上下平移系数（乘抬手进度）。");
-        spearAnim(builder, "first_person.use.middle_up", 0.075D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起中段】上下平移系数（乘中段进度）。");
-        spearAnim(builder, "first_person.use.sway_fast_up", 0.01D, -1.0D, 1.0D,
-                "【第一人称·右键蓄力·疲劳摇晃（快摇）】上下平移系数。");
-        spearAnim(builder, "first_person.use.start_forward", 0.05D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起起点】前后平移系数。");
-        spearAnim(builder, "first_person.use.lower_forward", -0.05D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·力竭下压阶段】前后平移系数。");
-        spearAnim(builder, "first_person.use.sway_slow_forward", 0.005D, -1.0D, 1.0D,
-                "【第一人称·右键蓄力·疲劳摇晃（慢摇）】前后平移系数。");
-        spearAnim(builder, "first_person.use.extra_side", -0.1D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】额外往手侧收的平移（左右）。");
-        spearAnim(builder, "first_person.use.extra_forward", -0.1D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】额外往前的平移（前后）。");
-        spearAnim(builder, "first_person.use.x_raise", -90.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·抬起阶段】绕 X 轴压平的角度（度）。");
-        spearAnim(builder, "first_person.use.x_lower", -30.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·力竭下压阶段】绕 X 轴的角度（度）。");
-        spearAnim(builder, "first_person.use.x_back", 100.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·回抬阶段】绕 X 轴的角度（度）。");
-        spearAnim(builder, "first_person.use.x_sway", -0.5D, -90.0D, 90.0D,
-                "【第一人称·右键蓄力·疲劳摇晃】叠加到 X 轴的角度系数。");
-        spearAnim(builder, "first_person.use.yaw", 0.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·收矛阶段】绕 -Y 轴把矛头收到准星附近的角度（度）。");
-        spearAnim(builder, "first_person.use.yaw_sway", 2.0D, -90.0D, 90.0D,
-                "【第一人称·右键蓄力·疲劳摇晃】叠加到 Y 轴的角度系数。");
-        spearAnim(builder, "first_person.use.pivot_y", 0.1D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力】绕 X 轴旋转的支点高度（格）。");
-        spearAnim(builder, "first_person.use.pivot_x", 0.15D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力】绕 Y 轴旋转的支点左右偏移（格，左撇子自动取反）。");
-        spearAnim(builder, "first_person.attack.side", 0.5D, -2.0D, 2.0D,
-                "【第一人称·左键戳刺·起手】左右平移（格）。");
-        spearAnim(builder, "first_person.attack.up", -0.075D, -2.0D, 2.0D,
-                "【第一人称·左键戳刺·起手】上下平移（格）。");
-        spearAnim(builder, "first_person.attack.forward", 0.65D, -3.0D, 3.0D,
-                "【第一人称·左键戳刺·起手】前后平移（格）。");
-        spearAnim(builder, "first_person.attack.push", 0.6D, -3.0D, 3.0D,
-                "【第一人称·左键戳刺·收尾】沿视线再送出去的距离（负数=往前）。");
-        spearAnim(builder, "third_person.use.forward", 0.38D, 0.0D, 3.0D,
-                "【第三人称·右键蓄力·压低阶段】整根矛往前的位移（原版 forward_movement，格）。");
-        spearAnim(builder, "third_person.use.x_raise", 150.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力·压低阶段】绕 X 轴放平的角度（度）。");
-        spearAnim(builder, "third_person.use.x_swing", 30.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力·挥动阶段】绕 X 轴的角度（度）。");
-        spearAnim(builder, "third_person.use.yaw", 90.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力·压低阶段】绕 Y 轴摆动的角度（度，左撇子自动取反）。");
-        spearAnim(builder, "third_person.use.yaw_extra", 3.0D, -90.0D, 90.0D,
-                "【第三人称·右键蓄力·挥动收尾】Y 轴角度的额外系数。");
-        spearAnim(builder, "third_person.use.pivot_x", -0.03125D, -2.0D, 2.0D,
-                "【第三人称·右键蓄力】绕 X 轴旋转支点的 X 偏移（格）。");
-        spearAnim(builder, "third_person.use.pivot_z", -0.5D, -2.0D, 2.0D,
-                "【第三人称·右键蓄力】绕 X/Y 轴旋转支点的 Z 偏移（格）。");
-        spearAnim(builder, "third_person.attack.x_rot", 10.0D, -180.0D, 180.0D,
-                "【第三人称·左键戳刺/挖掘】绕 X 轴前压的角度（0=只平移；调到 70 会变成「从脑后挥到脑前」）。");
-        spearAnim(builder, "third_person.attack.tx", -0.2D, -2.0D, 2.0D,
-                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 X 分量。");
-        spearAnim(builder, "third_person.attack.ty", 0.5D, -2.0D, 2.0D,
-                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Y 分量。");
-        spearAnim(builder, "third_person.attack.tz", 0.0D, -2.0D, 2.0D,
-                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Z 分量（三个分量同时取反=往后缩）。");
-        spearAnim(builder, "jab.min_range", 2.0D, 0.0D, 16.0D,
-                "【判定·左键戳刺】能打到的最短距离（格）。");
-        spearAnim(builder, "jab.reach", 4.5D, 0.0D, 32.0D,
-                "【判定·左键戳刺·生存】射程上限（格），原版长矛 4.5。");
-        spearAnim(builder, "jab.creative_reach", 6.5D, 0.0D, 64.0D,
-                "【判定·左键戳刺·创造】射程上限（格）。");
-        spearAnim(builder, "jab.hitbox_margin", 0.125D, 0.0D, 2.0D,
-                "【判定·左键戳刺】命中判定时给目标碰撞箱放大的量（格）。");
-        builder.pop();
-        builder.pop();
 
+        // ---- 手臂（两人称共用）----
+        spearAnim(builder, "arm_idle_x_rot", -70.0D, -180.0D, 180.0D,
+                "【手臂·两人称共用·待机】主手 X 轴角度（度）。-90=水平前举，-70=略抬起，越小越往前。");
+        spearAnim(builder, "arm_attack_x_rot_delta", -12.0D, -90.0D, 90.0D,
+                "【手臂·两人称共用·左键/挖掘】在上面基础上叠加的角度（负=戳出时更往前压）。");
+
+        // ---- 第一人称 · 右键蓄力 ----
+        spearAnim(builder, "fp_use_side", 0.15D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·抬起阶段】左右平移系数（乘抬手进度）。");
+        spearAnim(builder, "fp_use_lower_side", -0.05D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·力竭下压阶段】左右平移系数（乘力竭进度）。");
+        spearAnim(builder, "fp_use_sway_side", -0.1D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·疲劳摇晃阶段】左右平移系数（乘摇晃进度）。");
+        spearAnim(builder, "fp_use_sway_fast_side", 0.005D, -1.0D, 1.0D,
+                "【第一人称·右键蓄力·疲劳摇晃（快摇）】左右平移系数。");
+        spearAnim(builder, "fp_use_up", -0.075D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·抬起阶段】上下平移系数（乘抬手进度）。");
+        spearAnim(builder, "fp_use_middle_up", 0.075D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·抬起中段】上下平移系数（乘中段进度）。");
+        spearAnim(builder, "fp_use_sway_fast_up", 0.01D, -1.0D, 1.0D,
+                "【第一人称·右键蓄力·疲劳摇晃（快摇）】上下平移系数。");
+        spearAnim(builder, "fp_use_start_forward", 0.05D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·抬起起点】前后平移系数。");
+        spearAnim(builder, "fp_use_lower_forward", -0.05D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·力竭下压阶段】前后平移系数。");
+        spearAnim(builder, "fp_use_sway_slow_forward", 0.005D, -1.0D, 1.0D,
+                "【第一人称·右键蓄力·疲劳摇晃（慢摇）】前后平移系数。");
+        spearAnim(builder, "fp_use_extra_side", 0.08D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·抬起阶段】额外往手侧收的平移（左右）。");
+        spearAnim(builder, "fp_use_extra_forward", -0.06D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力·抬起阶段】额外往前的平移（前后）。");
+        spearAnim(builder, "fp_use_x_raise", -65.0D, -180.0D, 180.0D,
+                "【第一人称·右键蓄力·抬起阶段】绕 X 轴压平的角度（度）。");
+        spearAnim(builder, "fp_use_x_lower", -35.0D, -180.0D, 180.0D,
+                "【第一人称·右键蓄力·力竭下压阶段】绕 X 轴的角度（度）。");
+        spearAnim(builder, "fp_use_x_back", 100.0D, -180.0D, 180.0D,
+                "【第一人称·右键蓄力·回抬阶段】绕 X 轴的角度（度）。");
+        spearAnim(builder, "fp_use_x_sway", -0.5D, -90.0D, 90.0D,
+                "【第一人称·右键蓄力·疲劳摇晃】叠加到 X 轴的角度系数。");
+        spearAnim(builder, "fp_use_yaw", 90.0D, -180.0D, 180.0D,
+                "【第一人称·右键蓄力·收矛阶段】绕 -Y 轴把矛头收到准星附近的角度（度）。");
+        spearAnim(builder, "fp_use_yaw_sway", 2.0D, -90.0D, 90.0D,
+                "【第一人称·右键蓄力·疲劳摇晃】叠加到 Y 轴的角度系数。");
+        spearAnim(builder, "fp_use_pivot_y", 0.1D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力】绕 X 轴旋转的支点高度（格）。");
+        spearAnim(builder, "fp_use_pivot_x", 0.15D, -2.0D, 2.0D,
+                "【第一人称·右键蓄力】绕 Y 轴旋转的支点左右偏移（格，左撇子自动取反）。");
+
+        // ---- 第一人称 · 左键戳刺 ----
+        spearAnim(builder, "fp_attack_side", 0.1D, -2.0D, 2.0D,
+                "【第一人称·左键戳刺·起手】左右平移（格）。");
+        spearAnim(builder, "fp_attack_up", -0.075D, -2.0D, 2.0D,
+                "【第一人称·左键戳刺·起手】上下平移（格）。");
+        spearAnim(builder, "fp_attack_forward", 0.65D, -3.0D, 3.0D,
+                "【第一人称·左键戳刺·起手】前后平移（格）。");
+        spearAnim(builder, "fp_attack_push", -0.25D, -3.0D, 3.0D,
+                "【第一人称·左键戳刺·收尾】沿视线再送出去的距离（负数=往前）。");
+
+        // ---- 第三人称 · 右键蓄力 ----
+        spearAnim(builder, "tp_use_forward", 0.38D, 0.0D, 3.0D,
+                "【第三人称·右键蓄力·压低阶段】整根矛往前的位移（原版 forward_movement，格）。");
+        spearAnim(builder, "tp_use_x_raise", 70.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力·压低阶段】绕 X 轴放平的角度（度）。");
+        spearAnim(builder, "tp_use_x_swing", -40.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力·挥动阶段】绕 X 轴的角度（度）。");
+        spearAnim(builder, "tp_use_yaw", 90.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力·压低阶段】绕 Y 轴摆动的角度（度，左撇子自动取反）。");
+        spearAnim(builder, "tp_use_yaw_extra", 3.0D, -90.0D, 90.0D,
+                "【第三人称·右键蓄力·挥动收尾】Y 轴角度的额外系数。");
+        spearAnim(builder, "tp_use_pivot_x", -0.03125D, -2.0D, 2.0D,
+                "【第三人称·右键蓄力】绕 X 轴旋转支点的 X 偏移（格）。");
+        spearAnim(builder, "tp_use_pivot_z", 0.125D, -2.0D, 2.0D,
+                "【第三人称·右键蓄力】绕 X/Y 轴旋转支点的 Z 偏移（格）。");
+
+        // ---- 第三人称 · 左键戳刺/挖掘 ----
+        spearAnim(builder, "tp_attack_x_rot", 0.0D, -180.0D, 180.0D,
+                "【第三人称·左键戳刺/挖掘】绕 X 轴前压的角度（0=只平移；调大就会变回「从脑后挥到脑前」）。");
+        spearAnim(builder, "tp_attack_tx", -0.423D, -2.0D, 2.0D,
+                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 X 分量。");
+        spearAnim(builder, "tp_attack_ty", -0.31D, -2.0D, 2.0D,
+                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Y 分量。");
+        spearAnim(builder, "tp_attack_tz", 0.852D, -2.0D, 2.0D,
+                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Z 分量（三个分量同时取反=往后缩）。");
+
+        // ---- 左键戳刺判定 ----
+        spearAnim(builder, "jab_min_range", 2.0D, 0.0D, 16.0D,
+                "【判定·左键戳刺】能打到的最短距离（格）。");
+        spearAnim(builder, "jab_reach", 4.5D, 0.0D, 32.0D,
+                "【判定·左键戳刺·生存】射程上限（格），原版长矛 4.5。");
+        spearAnim(builder, "jab_creative_reach", 6.5D, 0.0D, 64.0D,
+                "【判定·左键戳刺·创造】射程上限（格）。");
+        spearAnim(builder, "jab_hitbox_margin", 0.125D, 0.0D, 2.0D,
+                "【判定·左键戳刺】命中判定时给目标碰撞箱放大的量（格）。");
+
+        builder.pop();   // 关 animation
+        builder.pop();   // 关 spear（否则 mace/trident 会挂到 spear 下面）
 
         builder.comment(
                         "狼牙棒的公共基值；默认值与 mace.json 的 base_stats 对齐。",
@@ -459,97 +466,16 @@ public final class FutureTinkerConfig {
         return doubleValue(SPEAR_CHARGE_SCALE);
     }
 
-    /**
-     * 定义一条 spear.animation 数值并登记，供 {@link #spearAnim(String)} 读取。
-     *
-     * <p>路径用点号分隔（例如 {@code first_person.use.side}），会自动 push/pop 出
-     * Configured 里的层级：Common → Spear → Animation → First Person → Use。</p>
-     */
-    private static void spearAnim(ForgeConfigSpec.Builder builder, String path, double def,
+    /** 定义一条 spear.animation 数值并登记，供 {@link #spearAnim(String)} 读取。 */
+    private static void spearAnim(ForgeConfigSpec.Builder builder, String key, double def,
             double min, double max, String comment) {
-        String[] parts = path.split("\\.");
-        for (int i = 0; i < parts.length - 1; i++) {
-            builder.push(parts[i]);
-        }
-        SPEAR_ANIM.put(path, builder.comment(comment)
-                .defineInRange(parts[parts.length - 1], def, min, max));
-        for (int i = 0; i < parts.length - 1; i++) {
-            builder.pop();
-        }
+        SPEAR_ANIM.put(key, builder.comment(comment).defineInRange(key, def, min, max));
     }
 
-    /**
-     * 把当前生效的动画配置全部打出来（启动、加载、Configured 重载都会各打一次）。
-     *
-     * <p>用途：确认游戏实际用的就是 TOML 里的值。键名与读取端脱节时 {@code spearAnim}
-     * 会静默返回 0，动画看起来「没动/乱掉」，而配置界面里的数字还是对的。</p>
-     */
-    public static void logSpearAnimation(String phase) {
-        StringBuilder builder = new StringBuilder();
-        builder.append("Future Tinker: 长矛动画生效值（").append(phase).append("）");
-        for (Map.Entry<String, ForgeConfigSpec.DoubleValue> entry : SPEAR_ANIM.entrySet()) {
-            builder.append("\n  ").append(entry.getKey()).append(" = ")
-                    .append(entry.getValue().get());
-        }
-        FutureTinker.LOGGER.info(builder.toString());
-    }
-
-    /**
-     * 读 spear.animation / spear.attack 的一条数值；键不存在时返回 0。
-     *
-     * <p>优先用<b>直接读文件</b>的值（每 250ms 最多 stat 一次，文件 mtime 变化才重新解析），
-     * 文件里确实有这条键时才用；否则回落到 Forge 的 spec。这样在 Configured 里改完保存、
-     * 或者手改 TOML 保存，客户端动画都会立刻跟着变——不必赌 Forge 的 common 配置重载
-     * 是否在客户端渲染线程上生效。</p>
-     */
+    /** 读 spear.animation / spear.attack 的一条数值；键不存在时返回 0。 */
     public static double spearAnim(String key) {
-        Double fromFile = spearAnimFileValues().get(key);
-        if (fromFile != null) {
-            return fromFile;
-        }
         ForgeConfigSpec.DoubleValue value = SPEAR_ANIM.get(key);
         return value == null ? 0.0D : doubleValue(value);
-    }
-
-    /** 测试用：让下一次读取一定重新解析文件（改完文件不用等 250ms 节流）。 */
-    public static void invalidateSpearAnimFileCacheForTest() {
-        spearAnimLastCheckNanos = 0L;
-        spearAnimFileStamp = -1L;
-    }
-
-    /** 解析 TOML 里的 [spear.animation] / [spear.attack] 数值，带 mtime 缓存。 */
-    private static Map<String, Double> spearAnimFileValues() {
-        long now = System.nanoTime();
-        if (now - spearAnimLastCheckNanos < SPEAR_ANIM_RECHECK_NANOS) {
-            return spearAnimFileValues;
-        }
-        spearAnimLastCheckNanos = now;
-        try {
-            Path file = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve(FILE_NAME);
-            if (!Files.isRegularFile(file)) {
-                return spearAnimFileValues;
-            }
-            long stamp = Files.getLastModifiedTime(file).toMillis();
-            if (stamp == spearAnimFileStamp) {
-                return spearAnimFileValues;
-            }
-            Map<String, Double> parsed = new java.util.HashMap<>();
-            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-                CommentedConfig config = new TomlParser().parse(reader);
-                for (String key : SPEAR_ANIM.keySet()) {
-                    Object raw = config.get(List.of(("spear.animation." + key).split("\\.")));
-                    if (raw instanceof Number number) {
-                        parsed.put(key, number.doubleValue());
-                    }
-                }
-            }
-            spearAnimFileValues = Map.copyOf(parsed);
-            spearAnimFileStamp = stamp;
-        } catch (IOException | RuntimeException e) {
-            FutureTinker.LOGGER.warn("Future Tinker: 读取 {} 里的动画数值失败，回落到 Forge 配置: {}",
-                    FILE_NAME, e.toString());
-        }
-        return spearAnimFileValues;
     }
 
     public static double spearHandleFatigueBonusTicks() {

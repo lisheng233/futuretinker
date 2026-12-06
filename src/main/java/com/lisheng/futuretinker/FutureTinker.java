@@ -35,22 +35,7 @@ public final class FutureTinker {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, FutureTinkerConfig.SPEC);
         FutureTinkerConfig.bootstrap(FMLPaths.CONFIGDIR.get());
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modBus.addListener(FutureTinker::onModConfig);
         ModuleRegistry.init(modBus);
-    }
-
-    /**
-     * 配置加载 / Configured 重载时把长矛动画的生效值打进日志。
-     *
-     * <p>没有这条日志就只能靠体感判断「改了有没有生效」；有了它，改一个数值再保存，
-     * 日志里会出现一段 {@code 长矛动画生效值（reload）}，数字变没变一目了然。</p>
-     */
-    private static void onModConfig(net.minecraftforge.fml.event.config.ModConfigEvent event) {
-        if (event.getConfig().getSpec() == FutureTinkerConfig.SPEC) {
-            FutureTinkerConfig.logSpearAnimation(
-                    event instanceof net.minecraftforge.fml.event.config.ModConfigEvent.Reloading
-                            ? "reload" : "load");
-        }
     }
 
     /** 本模组命名空间下的资源 id。注册名一律加 {@code futuretinker:} 前缀，避免与其它匠魂附属撞名。 */

@@ -46,7 +46,7 @@ public final class SpearAttack {
         if (!SpearContent.isSpear(player.getMainHandItem()) || player.isSpectator()) {
             return;
         }
-        if (player.distanceTo(event.getTarget()) < com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab.min_range")) {
+        if (player.distanceTo(event.getTarget()) < com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_min_range")) {
             event.setCanceled(true);
             return;
         }
@@ -110,10 +110,10 @@ public final class SpearAttack {
         // 拿矛的戳刺射程是固定的 2.0 ~ 4.5 格（创造 6.5），和原版一样；
         // 不能用 getEntityReach()：那会把属性/强化给的触及叠进来，实测会到 7 格。
         double reach = player.isCreative()
-                ? com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab.creative_reach")
-                : com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab.reach");
-        double minRange = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab.min_range");
-        double margin = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab.hitbox_margin");
+                ? com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_creative_reach")
+                : com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_reach");
+        double minRange = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_min_range");
+        double margin = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_hitbox_margin");
         Vec3 end = eye.add(player.getLookAngle().scale(reach));
 
         List<LivingEntity> candidates = player.level().getEntitiesOfClass(
