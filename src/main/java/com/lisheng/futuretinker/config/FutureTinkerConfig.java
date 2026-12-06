@@ -186,127 +186,24 @@ public final class FutureTinkerConfig {
                 .defineInRange("handle_fatigue_bonus_ticks", 10.0D, 0.0D, 100.0D);
 
         builder.comment(
-                "长矛动画的方向与数值。单位：平移=格、角度=度、系数=无单位。",
-                "每条注释开头的【】写明了人称和阶段：手臂 / 第一人称·右键蓄力 / 第一人称·左键戳刺 /",
-                "第三人称·右键蓄力 / 第三人称·左键戳刺·挖掘 / 左键戳刺判定。",
-                "全部可以在游戏里用 Configured 直接调；左撇子的左右方向会自动取反。")
+                "长矛第三人称（右键蓄力）的几个可调量。公式与符号方向照抄 26.3 的",
+                "SpearAnimations.thirdPersonUseItem / thirdPersonAttackItem；其余动画数值已硬编码在",
+                "SpearAnimation.java 里（第一人称蓄力、第一人称戳刺、手臂姿势）。")
                 .push("animation");
-
-        // ---- 手臂（两人称共用）----
-        spearAnim(builder, "arm_idle_x_rot", -70.0D, -180.0D, 180.0D,
-                "【手臂·两人称共用·待机】主手 X 轴角度（度）。-90=水平前举，-70=略抬起，越小越往前。");
-        spearAnim(builder, "arm_attack_x_rot_delta", -12.0D, -90.0D, 90.0D,
-                "【手臂·两人称共用·左键/挖掘】在上面基础上叠加的角度（负=戳出时更往前压）。");
-
-        // ---- 第一人称 · 右键蓄力 ----
-        spearAnim(builder, "fp_use_side", 0.15D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】左右平移系数（乘抬手进度）。");
-        spearAnim(builder, "fp_use_lower_side", -0.05D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·力竭下压阶段】左右平移系数（乘力竭进度）。");
-        spearAnim(builder, "fp_use_sway_side", -0.1D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·疲劳摇晃阶段】左右平移系数（乘摇晃进度）。");
-        spearAnim(builder, "fp_use_sway_fast_side", 0.005D, -1.0D, 1.0D,
-                "【第一人称·右键蓄力·疲劳摇晃（快摇）】左右平移系数。");
-        spearAnim(builder, "fp_use_up", -0.075D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】上下平移系数（乘抬手进度）。");
-        spearAnim(builder, "fp_use_middle_up", 0.075D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起中段】上下平移系数（乘中段进度）。");
-        spearAnim(builder, "fp_use_sway_fast_up", 0.01D, -1.0D, 1.0D,
-                "【第一人称·右键蓄力·疲劳摇晃（快摇）】上下平移系数。");
-        spearAnim(builder, "fp_use_start_forward", 0.05D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起起点】前后平移系数。");
-        spearAnim(builder, "fp_use_lower_forward", -0.05D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·力竭下压阶段】前后平移系数。");
-        spearAnim(builder, "fp_use_sway_slow_forward", 0.005D, -1.0D, 1.0D,
-                "【第一人称·右键蓄力·疲劳摇晃（慢摇）】前后平移系数。");
-        spearAnim(builder, "fp_use_extra_side", 0.08D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】额外往手侧收的平移（左右）。");
-        spearAnim(builder, "fp_use_extra_forward", -0.06D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力·抬起阶段】额外往前的平移（前后）。");
-        spearAnim(builder, "fp_use_x_raise", -65.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·抬起阶段】绕 X 轴压平的角度（度）。");
-        spearAnim(builder, "fp_use_x_lower", -35.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·力竭下压阶段】绕 X 轴的角度（度）。");
-        spearAnim(builder, "fp_use_x_back", 100.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·回抬阶段】绕 X 轴的角度（度）。");
-        spearAnim(builder, "fp_use_x_sway", -0.5D, -90.0D, 90.0D,
-                "【第一人称·右键蓄力·疲劳摇晃】叠加到 X 轴的角度系数。");
-        spearAnim(builder, "fp_use_yaw", 90.0D, -180.0D, 180.0D,
-                "【第一人称·右键蓄力·收矛阶段】绕 -Y 轴把矛头收到准星附近的角度（度）。");
-        spearAnim(builder, "fp_use_yaw_sway", 2.0D, -90.0D, 90.0D,
-                "【第一人称·右键蓄力·疲劳摇晃】叠加到 Y 轴的角度系数。");
-        spearAnim(builder, "fp_use_pivot_y", 0.1D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力】绕 X 轴旋转的支点高度（格）。");
-        spearAnim(builder, "fp_use_pivot_x", 0.15D, -2.0D, 2.0D,
-                "【第一人称·右键蓄力】绕 Y 轴旋转的支点左右偏移（格，左撇子自动取反）。");
-
-        // ---- 第一人称 · 左键戳刺 ----
-        spearAnim(builder, "fp_attack_side", 0.1D, -2.0D, 2.0D,
-                "【第一人称·左键戳刺·起手】左右平移（格）。");
-        spearAnim(builder, "fp_attack_up", -0.075D, -2.0D, 2.0D,
-                "【第一人称·左键戳刺·起手】上下平移（格）。");
-        spearAnim(builder, "fp_attack_forward", 0.65D, -3.0D, 3.0D,
-                "【第一人称·左键戳刺·起手】前后平移（格）。");
-        spearAnim(builder, "fp_attack_push", -0.25D, -3.0D, 3.0D,
-                "【第一人称·左键戳刺·收尾】沿视线再送出去的距离（负数=往前）。");
-        spearAnim(builder, "fp_attack_x_rot", 0.0D, -180.0D, 180.0D,
-                "【第一人称·左键戳刺】恒定的绕 X 轴旋转（度，整个动画都不变；0=不转）。"
-                        + "想「绕 X 转 90 度让矛从沿 Y 变成沿 Z」就填 90。");
-        spearAnim(builder, "fp_attack_y_rot", 0.0D, -180.0D, 180.0D,
-                "【第一人称·左键戳刺】恒定的绕 Y 轴旋转（度，XZ 平面内的偏航）。");
-        spearAnim(builder, "fp_attack_z_rot", 0.0D, -180.0D, 180.0D,
-                "【第一人称·左键戳刺】恒定的绕 Z 轴旋转（度，XY 平面内的滚转）。");
-
-        // ---- 第三人称 · 右键蓄力 ----
         spearAnim(builder, "tp_use_forward", 0.38D, 0.0D, 3.0D,
-                "【第三人称·右键蓄力·压低阶段】整根矛往前的位移（原版 forward_movement，格）。");
+                "【第三人称·右键蓄力/戳刺】整根矛往前送的距离（原版 KineticWeapon.forwardMovement）。");
         spearAnim(builder, "tp_use_x_raise", 70.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力·压低阶段】绕 X 轴放平的角度（度）。");
-        spearAnim(builder, "tp_use_x_swing", -40.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力·挥动阶段】绕 X 轴的角度（度）。");
+                "【第三人称·右键蓄力】绕 X 轴（Axis.XN，负方向）放平的角度。");
+        spearAnim(builder, "tp_use_x_swing", 40.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力】挥动阶段叠加到 X 轴的角度。");
         spearAnim(builder, "tp_use_yaw", 90.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力·压低阶段】绕 Y 轴摆动的角度（度，左撇子自动取反）。");
+                "【第三人称·右键蓄力】绕 Y 轴摆动的角度（按手取反）。");
         spearAnim(builder, "tp_use_yaw_extra", 3.0D, -90.0D, 90.0D,
-                "【第三人称·右键蓄力·挥动收尾】Y 轴角度的额外系数。");
+                "【第三人称·右键蓄力】Y 轴角度的额外系数（挥动收尾）。");
         spearAnim(builder, "tp_use_pivot_x", -0.03125D, -2.0D, 2.0D,
                 "【第三人称·右键蓄力】绕 X 轴旋转支点的 X 偏移（格）。");
         spearAnim(builder, "tp_use_pivot_z", 0.125D, -2.0D, 2.0D,
-                "【第三人称·右键蓄力】绕 X/Y 轴旋转支点的 Z 偏移（格）。");
-
-        // ---- 第三人称 · 右键蓄力：恒定位置/角度修正 ----
-        spearAnim(builder, "tp_use_offset_x", 0.0D, -2.0D, 2.0D,
-                "【第三人称·右键蓄力】恒定的左右位移（格，按手取反；正=往角色左/右手侧）。");
-        spearAnim(builder, "tp_use_offset_y", 0.0D, -2.0D, 2.0D,
-                "【第三人称·右键蓄力】恒定的上下位移（格，正=往上）。");
-        spearAnim(builder, "tp_use_offset_z", 0.0D, -2.0D, 2.0D,
-                "【第三人称·右键蓄力】恒定的前后位移（格，负=往角色身后，正=往身前）。");
-        spearAnim(builder, "tp_use_rot_x", 0.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力】恒定的绕 X 轴旋转（度，俯仰）。");
-        spearAnim(builder, "tp_use_rot_y", 0.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力】恒定的绕 Y 轴旋转（度，XZ 平面内转，正=逆时针；按手取反）。");
-        spearAnim(builder, "tp_use_rot_z", 0.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力】恒定的绕 Z 轴旋转（度，滚转；按手取反）。");
-
-        // ---- 第三人称 · 左键戳刺/挖掘 ----
-        spearAnim(builder, "tp_attack_x_rot", 0.0D, -180.0D, 180.0D,
-                "【第三人称·左键戳刺/挖掘】绕 X 轴前压的角度（0=只平移；调大就会变回「从脑后挥到脑前」）。");
-        spearAnim(builder, "tp_attack_tx", -0.423D, -2.0D, 2.0D,
-                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 X 分量。");
-        spearAnim(builder, "tp_attack_ty", -0.31D, -2.0D, 2.0D,
-                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Y 分量。");
-        spearAnim(builder, "tp_attack_tz", 0.852D, -2.0D, 2.0D,
-                "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Z 分量（三个分量同时取反=往后缩）。");
-
-        // ---- 左键戳刺判定 ----
-        spearAnim(builder, "jab_min_range", 2.0D, 0.0D, 16.0D,
-                "【判定·左键戳刺】能打到的最短距离（格）。");
-        spearAnim(builder, "jab_reach", 4.5D, 0.0D, 32.0D,
-                "【判定·左键戳刺·生存】射程上限（格），原版长矛 4.5。");
-        spearAnim(builder, "jab_creative_reach", 6.5D, 0.0D, 64.0D,
-                "【判定·左键戳刺·创造】射程上限（格）。");
-        spearAnim(builder, "jab_hitbox_margin", 0.125D, 0.0D, 2.0D,
-                "【判定·左键戳刺】命中判定时给目标碰撞箱放大的量（格）。");
-
+                "【第三人称·右键蓄力】旋转支点的 Z 偏移（格）。");
         builder.pop();   // 关 animation
         builder.pop();   // 关 spear（否则 mace/trident 会挂到 spear 下面）
 
