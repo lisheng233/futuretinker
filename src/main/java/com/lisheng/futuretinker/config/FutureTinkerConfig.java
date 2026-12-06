@@ -85,6 +85,12 @@ public final class FutureTinkerConfig {
     private static final java.util.Map<String, ForgeConfigSpec.DoubleValue> SPEAR_ANIM =
             new java.util.LinkedHashMap<>();
 
+    /** 直接从 TOML 文件读到的动画数值；文件改了就刷新，不依赖 Forge 的重载时机。 */
+    private static volatile Map<String, Double> spearAnimFileValues = Map.of();
+    private static volatile long spearAnimFileStamp = -1L;
+    private static volatile long spearAnimLastCheckNanos = 0L;
+    private static final long SPEAR_ANIM_RECHECK_NANOS = 250_000_000L;
+
 
     private static final ForgeConfigSpec.DoubleValue MACE_BASE_DAMAGE;
     private static final ForgeConfigSpec.DoubleValue MACE_BASE_SPEED;
@@ -488,10 +494,62 @@ public final class FutureTinkerConfig {
         FutureTinker.LOGGER.info(builder.toString());
     }
 
-    /** 读 spear.animation / spear.attack 的一条数值；键不存在时返回 0。 */
+    /**
+     * 读 spear.animation / spear.attack 的一条数值；键不存在时返回 0。
+     *
+     * <p>优先用<b>直接读文件</b>的值（每 250ms 最多 stat 一次，文件 mtime 变化才重新解析），
+     * 文件里确实有这条键时才用；否则回落到 Forge 的 spec。这样在 Configured 里改完保存、
+     * 或者手改 TOML 保存，客户端动画都会立刻跟着变——不必赌 Forge 的 common 配置重载
+     * 是否在客户端渲染线程上生效。</p>
+     */
     public static double spearAnim(String key) {
+        Double fromFile = spearAnimFileValues().get(key);
+        if (fromFile != null) {
+            return fromFile;
+        }
         ForgeConfigSpec.DoubleValue value = SPEAR_ANIM.get(key);
         return value == null ? 0.0D : doubleValue(value);
+    }
+
+    /** 测试用：让下一次读取一定重新解析文件（改完文件不用等 250ms 节流）。 */
+    public static void invalidateSpearAnimFileCacheForTest() {
+        spearAnimLastCheckNanos = 0L;
+        spearAnimFileStamp = -1L;
+    }
+
+    /** 解析 TOML 里的 [spear.animation] / [spear.attack] 数值，带 mtime 缓存。 */
+    private static Map<String, Double> spearAnimFileValues() {
+        long now = System.nanoTime();
+        if (now - spearAnimLastCheckNanos < SPEAR_ANIM_RECHECK_NANOS) {
+            return spearAnimFileValues;
+        }
+        spearAnimLastCheckNanos = now;
+        try {
+            Path file = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve(FILE_NAME);
+            if (!Files.isRegularFile(file)) {
+                return spearAnimFileValues;
+            }
+            long stamp = Files.getLastModifiedTime(file).toMillis();
+            if (stamp == spearAnimFileStamp) {
+                return spearAnimFileValues;
+            }
+            Map<String, Double> parsed = new java.util.HashMap<>();
+            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                CommentedConfig config = new TomlParser().parse(reader);
+                for (String key : SPEAR_ANIM.keySet()) {
+                    Object raw = config.get(List.of(("spear.animation." + key).split("\\.")));
+                    if (raw instanceof Number number) {
+                        parsed.put(key, number.doubleValue());
+                    }
+                }
+            }
+            spearAnimFileValues = Map.copyOf(parsed);
+            spearAnimFileStamp = stamp;
+        } catch (IOException | RuntimeException e) {
+            FutureTinker.LOGGER.warn("Future Tinker: 读取 {} 里的动画数值失败，回落到 Forge 配置: {}",
+                    FILE_NAME, e.toString());
+        }
+        return spearAnimFileValues;
     }
 
     public static double spearHandleFatigueBonusTicks() {
