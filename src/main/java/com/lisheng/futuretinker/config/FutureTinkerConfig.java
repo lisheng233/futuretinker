@@ -244,11 +244,12 @@ public final class FutureTinkerConfig {
         spearAnim(builder, "fp_attack_push", -0.25D, -3.0D, 3.0D,
                 "【第一人称·左键戳刺·收尾】沿视线再送出去的距离（负数=往前）。");
         spearAnim(builder, "fp_attack_x_rot", 0.0D, -180.0D, 180.0D,
-                "【第一人称·左键戳刺·挥出阶段】绕 X 轴旋转的角度（度，乘挥出进度；0=不转）。");
+                "【第一人称·左键戳刺】恒定的绕 X 轴旋转（度，整个动画都不变；0=不转）。"
+                        + "想「绕 X 转 90 度让矛从沿 Y 变成沿 Z」就填 90。");
         spearAnim(builder, "fp_attack_y_rot", 0.0D, -180.0D, 180.0D,
-                "【第一人称·左键戳刺·挥出阶段】绕 Y 轴旋转的角度（度，乘挥出进度；0=不转）。");
+                "【第一人称·左键戳刺】恒定的绕 Y 轴旋转（度，XZ 平面内的偏航）。");
         spearAnim(builder, "fp_attack_z_rot", 0.0D, -180.0D, 180.0D,
-                "【第一人称·左键戳刺·挥出阶段】绕 Z 轴旋转的角度（度，乘挥出进度；0=不转）。");
+                "【第一人称·左键戳刺】恒定的绕 Z 轴旋转（度，XY 平面内的滚转）。");
 
         // ---- 第三人称 · 右键蓄力 ----
         spearAnim(builder, "tp_use_forward", 0.38D, 0.0D, 3.0D,
@@ -265,6 +266,20 @@ public final class FutureTinkerConfig {
                 "【第三人称·右键蓄力】绕 X 轴旋转支点的 X 偏移（格）。");
         spearAnim(builder, "tp_use_pivot_z", 0.125D, -2.0D, 2.0D,
                 "【第三人称·右键蓄力】绕 X/Y 轴旋转支点的 Z 偏移（格）。");
+
+        // ---- 第三人称 · 右键蓄力：恒定位置/角度修正 ----
+        spearAnim(builder, "tp_use_offset_x", 0.0D, -2.0D, 2.0D,
+                "【第三人称·右键蓄力】恒定的左右位移（格，按手取反；正=往角色左/右手侧）。");
+        spearAnim(builder, "tp_use_offset_y", 0.0D, -2.0D, 2.0D,
+                "【第三人称·右键蓄力】恒定的上下位移（格，正=往上）。");
+        spearAnim(builder, "tp_use_offset_z", 0.0D, -2.0D, 2.0D,
+                "【第三人称·右键蓄力】恒定的前后位移（格，负=往角色身后，正=往身前）。");
+        spearAnim(builder, "tp_use_rot_x", 0.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力】恒定的绕 X 轴旋转（度，俯仰）。");
+        spearAnim(builder, "tp_use_rot_y", 0.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力】恒定的绕 Y 轴旋转（度，XZ 平面内转，正=逆时针；按手取反）。");
+        spearAnim(builder, "tp_use_rot_z", 0.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力】恒定的绕 Z 轴旋转（度，滚转；按手取反）。");
 
         // ---- 第三人称 · 左键戳刺/挖掘 ----
         spearAnim(builder, "tp_attack_x_rot", 0.0D, -180.0D, 180.0D,

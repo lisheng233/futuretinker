@@ -130,10 +130,11 @@ public final class SpearAnimation {
                 v("fp_attack_up") * (p4 - p6),
                 v("fp_attack_forward") * strike);
         poseStack.translate(0.0F, 0.0F, v("fp_attack_push") * (p6 - p5));
-        // 三轴旋转：默认 0 表示保持模型 display 摆好的朝向，想歪一点就调这三个
-        poseStack.mulPose(Axis.XP.rotationDegrees(v("fp_attack_x_rot") * strike));
-        poseStack.mulPose(Axis.YP.rotationDegrees(v("fp_attack_y_rot") * strike));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(v("fp_attack_z_rot") * strike));
+        // 三轴旋转是**恒定角度**：整个动画都不变，用来把矛从模型 display 的朝向掰到想要的方向
+        // （例如绕 X 转 90 度 = 从沿 Y 变成沿 Z）。默认 0 = 保持 display 的朝向。
+        poseStack.mulPose(Axis.XP.rotationDegrees(v("fp_attack_x_rot")));
+        poseStack.mulPose(Axis.YP.rotationDegrees(v("fp_attack_y_rot")));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(v("fp_attack_z_rot")));
     }
 
     /** 第三人称：手持物品的压低/摇晃/放下。调用点在物品渲染之前（已经做完 hand transform）。 */
@@ -156,6 +157,11 @@ public final class SpearAnimation {
                         side * (float) (v("tp_use_yaw")
                                 * (p.raise - p.sway + v("tp_use_yaw_extra") * p7 + p6))),
                 0.0F, 0.0F, v("tp_use_pivot_z"));
+        // 恒定修正：先摆正角度（绕手部原点），再按手部坐标系微调位置
+        poseStack.mulPose(Axis.XP.rotationDegrees(v("tp_use_rot_x")));
+        poseStack.mulPose(Axis.YP.rotationDegrees(side * v("tp_use_rot_y")));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * v("tp_use_rot_z")));
+        poseStack.translate(side * v("tp_use_offset_x"), v("tp_use_offset_y"), v("tp_use_offset_z"));
     }
 
     /** 第三人称戳刺：原版 thirdPersonAttackItem。{@code attack} 是 0~1 的挥击进度。 */
