@@ -35,9 +35,9 @@ import net.minecraftforge.eventbus.api.Event;
  */
 public final class SpearAttack {
     /** 原版长矛的戳刺最短距离。 */
-    public static final double MIN_JAB_RANGE = 2.0D;
+    public static final double MIN_JAB_RANGE = SpearAnimationSettings.JAB_MIN_RANGE;
     /** 原版长矛攻击时给目标碰撞箱的放大值。 */
-    public static final double HITBOX_MARGIN = 0.125D;
+    public static final double HITBOX_MARGIN = SpearAnimationSettings.JAB_HITBOX_MARGIN;
 
     private SpearAttack() {}
 
@@ -46,7 +46,7 @@ public final class SpearAttack {
         if (!SpearContent.isSpear(player.getMainHandItem()) || player.isSpectator()) {
             return;
         }
-        if (player.distanceTo(event.getTarget()) < com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_min_range")) {
+        if (player.distanceTo(event.getTarget()) < MIN_JAB_RANGE) {
             event.setCanceled(true);
             return;
         }
@@ -110,10 +110,10 @@ public final class SpearAttack {
         // 拿矛的戳刺射程是固定的 2.0 ~ 4.5 格（创造 6.5），和原版一样；
         // 不能用 getEntityReach()：那会把属性/强化给的触及叠进来，实测会到 7 格。
         double reach = player.isCreative()
-                ? com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_creative_reach")
-                : com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_reach");
-        double minRange = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_min_range");
-        double margin = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("jab_hitbox_margin");
+                ? SpearAnimationSettings.JAB_CREATIVE_REACH
+                : SpearAnimationSettings.JAB_REACH;
+        double minRange = MIN_JAB_RANGE;
+        double margin = HITBOX_MARGIN;
         Vec3 end = eye.add(player.getLookAngle().scale(reach));
 
         List<LivingEntity> candidates = player.level().getEntitiesOfClass(

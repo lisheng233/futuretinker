@@ -184,4 +184,9 @@ base_attack_speed = 1.1              # 对应 trident.json 的 base_stats
 entries = ["tconstruct:enderslime=tconstruct:returning",
            "tconstruct:amethyst_bronze=tconstruct:channeling",
            "tconstruct:skyslime=futuretinker:riptide"]
-```
+```## 长矛动画参数（配置仅作展示）
+
+[spear.animation] 的 50 个键只是**参数展示**：动画代码读的是硬编码的
+SpearAnimationSettings.java（数值即下面这份配置的值）。改配置不会影响动画，要改就改 Java 文件。
+
+

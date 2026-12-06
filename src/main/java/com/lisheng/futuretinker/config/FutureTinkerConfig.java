@@ -186,6 +186,8 @@ public final class FutureTinkerConfig {
                 .defineInRange("handle_fatigue_bonus_ticks", 10.0D, 0.0D, 100.0D);
 
         builder.comment(
+                "【仅作参数展示】这些键现在只用于查看数值：动画代码读的是硬编码的",
+                "SpearAnimationSettings.java。改这里的值不会影响动画，要改数值请改那个 Java 文件。",
                 "长矛动画的方向与数值。单位：平移=格、角度=度、系数=无单位。",
                 "每条注释开头的【】写明了人称和阶段：手臂 / 第一人称·右键蓄力 / 第一人称·左键戳刺 /",
                 "第三人称·右键蓄力 / 第三人称·左键戳刺·挖掘 / 左键戳刺判定。",

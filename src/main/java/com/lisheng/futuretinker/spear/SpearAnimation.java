@@ -90,26 +90,26 @@ public final class SpearAnimation {
         Params p = params(ToolStack.from(stack), ticks);
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.translate(
-                side * (float) (p.raise * v("fp_use_side") + p.lower * v("fp_use_lower_side")
-                        + p.sway * v("fp_use_sway_side") + p.swayFast * v("fp_use_sway_fast_side")),
-                (float) (p.raise * v("fp_use_up") + p.raiseMiddle * v("fp_use_middle_up")
-                        + p.swayFast * v("fp_use_sway_fast_up")),
-                (float) (p.raiseStart * v("fp_use_start_forward") + p.lower * v("fp_use_lower_forward")
-                        + p.swaySlow * v("fp_use_sway_slow_forward")));
+                side * (float) (p.raise * SpearAnimationSettings.FP_USE_SIDE + p.lower * SpearAnimationSettings.FP_USE_LOWER_SIDE
+                        + p.sway * SpearAnimationSettings.FP_USE_SWAY_SIDE + p.swayFast * SpearAnimationSettings.FP_USE_SWAY_FAST_SIDE),
+                (float) (p.raise * SpearAnimationSettings.FP_USE_UP + p.raiseMiddle * SpearAnimationSettings.FP_USE_MIDDLE_UP
+                        + p.swayFast * SpearAnimationSettings.FP_USE_SWAY_FAST_UP),
+                (float) (p.raiseStart * SpearAnimationSettings.FP_USE_START_FORWARD + p.lower * SpearAnimationSettings.FP_USE_LOWER_FORWARD
+                        + p.swaySlow * SpearAnimationSettings.FP_USE_SWAY_SLOW_FORWARD));
         // 第一段抬起时整根矛再往玩家手侧收一点、并往前送一点
-        poseStack.translate(side * v("fp_use_extra_side") * p.raise, 0.0F,
-                v("fp_use_extra_forward") * p.raise);
+        poseStack.translate(side * SpearAnimationSettings.FP_USE_EXTRA_SIDE * p.raise, 0.0F,
+                SpearAnimationSettings.FP_USE_EXTRA_FORWARD * p.raise);
         rotateAround(poseStack, Axis.XP.rotationDegrees(
-                        (float) (v("fp_use_x_raise") * easeInOutBack(p.raise)
-                                + v("fp_use_x_lower") * p.lower
-                                + v("fp_use_x_back") * p.raiseBack
-                                + v("fp_use_x_sway") * p.swayFast)),
-                0.0F, v("fp_use_pivot_y"), 0.0F);
+                        (float) (SpearAnimationSettings.FP_USE_X_RAISE * easeInOutBack(p.raise)
+                                + SpearAnimationSettings.FP_USE_X_LOWER * p.lower
+                                + SpearAnimationSettings.FP_USE_X_BACK * p.raiseBack
+                                + SpearAnimationSettings.FP_USE_X_SWAY * p.swayFast)),
+                0.0F, SpearAnimationSettings.FP_USE_PIVOT_Y, 0.0F);
         // 原版用 Axis.YN（绕 -Y），角度按左右手取反
         rotateAround(poseStack, Axis.YN.rotationDegrees(
-                        side * (float) (-v("fp_use_yaw") * progress(p.raise, 0.5F, 0.55F)
-                                + v("fp_use_yaw") * p.sway + v("fp_use_yaw_sway") * p.swaySlow)),
-                side * v("fp_use_pivot_x"), 0.0F, 0.0F);
+                        side * (float) (-SpearAnimationSettings.FP_USE_YAW * progress(p.raise, 0.5F, 0.55F)
+                                + SpearAnimationSettings.FP_USE_YAW * p.sway + SpearAnimationSettings.FP_USE_YAW_SWAY * p.swaySlow)),
+                side * SpearAnimationSettings.FP_USE_PIVOT_X, 0.0F, 0.0F);
     }
 
     /**
@@ -126,15 +126,15 @@ public final class SpearAnimation {
         float p5 = easeOutBack(progress(attackProgress, 0.05F, 0.2F));
         float p6 = easeInOutExpo(progress(attackProgress, 0.4F, 1.0F));
         float strike = p4 - p5;   // 挥出进度：0 = 还在待机，峰值 = 戳出去的那一刻
-        poseStack.translate(side * v("fp_attack_side") * strike,
-                v("fp_attack_up") * (p4 - p6),
-                v("fp_attack_forward") * strike);
-        poseStack.translate(0.0F, 0.0F, v("fp_attack_push") * (p6 - p5));
+        poseStack.translate(side * SpearAnimationSettings.FP_ATTACK_SIDE * strike,
+                SpearAnimationSettings.FP_ATTACK_UP * (p4 - p6),
+                SpearAnimationSettings.FP_ATTACK_FORWARD * strike);
+        poseStack.translate(0.0F, 0.0F, SpearAnimationSettings.FP_ATTACK_PUSH * (p6 - p5));
         // 三轴旋转是**恒定角度**：整个动画都不变，用来把矛从模型 display 的朝向掰到想要的方向
         // （例如绕 X 转 90 度 = 从沿 Y 变成沿 Z）。默认 0 = 保持 display 的朝向。
-        poseStack.mulPose(Axis.XP.rotationDegrees(v("fp_attack_x_rot")));
-        poseStack.mulPose(Axis.YP.rotationDegrees(v("fp_attack_y_rot")));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(v("fp_attack_z_rot")));
+        poseStack.mulPose(Axis.XP.rotationDegrees(SpearAnimationSettings.FP_ATTACK_X_ROT));
+        poseStack.mulPose(Axis.YP.rotationDegrees(SpearAnimationSettings.FP_ATTACK_Y_ROT));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(SpearAnimationSettings.FP_ATTACK_Z_ROT));
     }
 
     /**
@@ -153,20 +153,20 @@ public final class SpearAnimation {
         float attack = easeInQuad(progress(swingAnimation, 0.05F, 0.2F));
         float retract = easeInOutExpo(progress(swingAnimation, 0.4F, 1.0F));
         float raiseModified = 1.0F - easeOutBack(1.0F - p.raise);
-        poseStack.translate(0.0F, 0.0F, -v("tp_use_forward") * (raiseModified - p.raiseBack));
+        poseStack.translate(0.0F, 0.0F, -SpearAnimationSettings.TP_USE_FORWARD * (raiseModified - p.raiseBack));
         rotateAround(poseStack, Axis.XN.rotationDegrees(
-                        (float) (v("tp_use_x_raise") * (p.raise - p.raiseBack)
-                                + v("tp_use_x_swing") * (attack - retract))),
-                0.0F, v("tp_use_pivot_x"), v("tp_use_pivot_z"));
+                        (float) (SpearAnimationSettings.TP_USE_X_RAISE * (p.raise - p.raiseBack)
+                                + SpearAnimationSettings.TP_USE_X_SWING * (attack - retract))),
+                0.0F, SpearAnimationSettings.TP_USE_PIVOT_X, SpearAnimationSettings.TP_USE_PIVOT_Z);
         rotateAround(poseStack, Axis.YP.rotationDegrees(
-                        invert * (float) (v("tp_use_yaw")
-                                * (p.raise - p.sway + v("tp_use_yaw_extra") * retract + attack))),
-                0.0F, 0.0F, v("tp_use_pivot_z"));
+                        invert * (float) (SpearAnimationSettings.TP_USE_YAW
+                                * (p.raise - p.sway + SpearAnimationSettings.TP_USE_YAW_EXTRA * retract + attack))),
+                0.0F, 0.0F, SpearAnimationSettings.TP_USE_PIVOT_Z);
         // 原版没有这两段；留作手动微调，默认 0 = 完全等价原版
-        poseStack.mulPose(Axis.XP.rotationDegrees(v("tp_use_rot_x")));
-        poseStack.mulPose(Axis.YP.rotationDegrees(invert * v("tp_use_rot_y")));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(invert * v("tp_use_rot_z")));
-        poseStack.translate(invert * v("tp_use_offset_x"), v("tp_use_offset_y"), v("tp_use_offset_z"));
+        poseStack.mulPose(Axis.XP.rotationDegrees(SpearAnimationSettings.TP_USE_ROT_X));
+        poseStack.mulPose(Axis.YP.rotationDegrees(invert * SpearAnimationSettings.TP_USE_ROT_Y));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(invert * SpearAnimationSettings.TP_USE_ROT_Z));
+        poseStack.translate(invert * SpearAnimationSettings.TP_USE_OFFSET_X, SpearAnimationSettings.TP_USE_OFFSET_Y, SpearAnimationSettings.TP_USE_OFFSET_Z);
     }
 
     /** 第三人称戳刺：原版 thirdPersonAttackItem。{@code attack} 是 0~1 的挥击进度。 */
@@ -176,12 +176,12 @@ public final class SpearAnimation {
         }
         float p6 = easeInQuad(progress(attack, 0.05F, 0.2F));
         float p7 = easeInOutExpo(progress(attack, 0.4F, 1.0F));
-        float k = v("tp_use_forward") * (p6 - p7);
-        if (v("tp_attack_x_rot") != 0.0F) {
-            rotateAround(poseStack, Axis.XP.rotationDegrees(v("tp_attack_x_rot") * (p6 - p7)),
+        float k = SpearAnimationSettings.TP_USE_FORWARD * (p6 - p7);
+        if (SpearAnimationSettings.TP_ATTACK_X_ROT != 0.0F) {
+            rotateAround(poseStack, Axis.XP.rotationDegrees(SpearAnimationSettings.TP_ATTACK_X_ROT * (p6 - p7)),
                     0.0F, -0.125F, 0.125F);
         }
-        poseStack.translate(v("tp_attack_tx") * k, v("tp_attack_ty") * k, v("tp_attack_tz") * k);
+        poseStack.translate(SpearAnimationSettings.TP_ATTACK_TX * k, SpearAnimationSettings.TP_ATTACK_TY * k, SpearAnimationSettings.TP_ATTACK_TZ * k);
     }
 
     /** 第三人称手臂：把主手抬到向前的持矛姿势，并按原版加疲劳摇晃。 */
@@ -205,8 +205,8 @@ public final class SpearAnimation {
                         net.minecraft.client.Minecraft.getInstance().getFrameTime()), 0.0F, 1.0F);
                 punch = Mth.sin(PI * swing);          // 0 → 1 → 0，方向无关
             }
-            main.xRot = (float) (v("arm_idle_x_rot") * DEG
-                    + v("arm_attack_x_rot_delta") * DEG * punch);
+            main.xRot = (float) (SpearAnimationSettings.ARM_IDLE_X_ROT * DEG
+                    + SpearAnimationSettings.ARM_ATTACK_X_ROT_DELTA * DEG * punch);
             main.yRot = 0.0F;
             main.zRot = 0.0F;
             return;
@@ -231,10 +231,6 @@ public final class SpearAnimation {
                 + 0.6F * p.swaySlow * p.swayIntensity);
     }
 
-    /** 读一条动画配置。 */
-    private static float v(String key) {
-        return (float) com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim(key);
-    }
 
     // ===== helper =====
 
