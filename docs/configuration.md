@@ -72,8 +72,8 @@ tz = 0.852
 
 **调参提示**
 
-- 手臂角度：`[arm] idle_x_rot`（-90 = 水平前举，-70 = 略抬起），左键时再叠 `attack_x_rot_delta`；
-- 第三人称戳刺想恢复「从脑后挥到脑前」：把 `[third_person.attack] x_rot` 调到 70；
+- 手臂角度：`[arm] idle_x_rot`（默认 15，-90 = 水平前举），左键时再叠 `attack_x_rot_delta`；
+- 第三人称戳刺想恢复「从脑后挥到脑前」：把 `[third_person.attack] x_rot` 调大（默认 10，70 就接近原来的挥砍）；
 - 戳刺往后缩：把 `[third_person.attack] tx/ty/tz` 三个分量同时取反；
 - 射程：`[jab] reach`（生存 4.5）与 `creative_reach`（创造 6.5）是硬上限，`[spear] reach_bonus` 只影响准星选取；
 - 手持模型的基准朝向在资源包 `assets/futuretinker/models/item/spear_in_hand*.json` 的 `display` 里，不在 TOML。

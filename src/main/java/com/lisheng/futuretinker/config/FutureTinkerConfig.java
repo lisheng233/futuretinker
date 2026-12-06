@@ -184,9 +184,9 @@ public final class FutureTinkerConfig {
                 "单位：平移=格、角度=度、系数=无单位。游戏内用 Configured 直接改，客户端动画改完重连即可。",
                 "左撇子方向自动取反；三个 tp_attack 分量同时取反会让戳刺变成往后缩。")
                 .push("animation");
-        spearAnim(builder, "arm.idle_x_rot", -70.0D, -180.0D, 180.0D,
+        spearAnim(builder, "arm.idle_x_rot", 15.0D, -180.0D, 180.0D,
                 "【手臂·两人称共用·待机】主手 X 轴角度（度）。-90=水平前举，-70=略抬起；越小越往前。");
-        spearAnim(builder, "arm.attack_x_rot_delta", -12.0D, -90.0D, 90.0D,
+        spearAnim(builder, "arm.attack_x_rot_delta", -45.0D, -90.0D, 90.0D,
                 "【手臂·两人称共用·左键/挖掘】在上一条基础上叠加的角度（负=戳出时更往前压）。");
         spearAnim(builder, "first_person.use.side", 0.15D, -2.0D, 2.0D,
                 "【第一人称·右键蓄力·抬起阶段】左右平移系数（乘抬手进度）。");
@@ -196,7 +196,7 @@ public final class FutureTinkerConfig {
                 "【第一人称·右键蓄力·疲劳摇晃阶段】左右平移系数（乘摇晃进度）。");
         spearAnim(builder, "first_person.use.sway_fast_side", 0.005D, -1.0D, 1.0D,
                 "【第一人称·右键蓄力·疲劳摇晃（快摇）】左右平移系数。");
-        spearAnim(builder, "first_person.use.up", -0.075D, -2.0D, 2.0D,
+        spearAnim(builder, "first_person.use.up", 0.0D, -2.0D, 2.0D,
                 "【第一人称·右键蓄力·抬起阶段】上下平移系数（乘抬手进度）。");
         spearAnim(builder, "first_person.use.middle_up", 0.075D, -2.0D, 2.0D,
                 "【第一人称·右键蓄力·抬起中段】上下平移系数（乘中段进度）。");
@@ -208,19 +208,19 @@ public final class FutureTinkerConfig {
                 "【第一人称·右键蓄力·力竭下压阶段】前后平移系数。");
         spearAnim(builder, "first_person.use.sway_slow_forward", 0.005D, -1.0D, 1.0D,
                 "【第一人称·右键蓄力·疲劳摇晃（慢摇）】前后平移系数。");
-        spearAnim(builder, "first_person.use.extra_side", 0.08D, -2.0D, 2.0D,
+        spearAnim(builder, "first_person.use.extra_side", -0.1D, -2.0D, 2.0D,
                 "【第一人称·右键蓄力·抬起阶段】额外往手侧收的平移（左右）。");
-        spearAnim(builder, "first_person.use.extra_forward", -0.06D, -2.0D, 2.0D,
+        spearAnim(builder, "first_person.use.extra_forward", -0.1D, -2.0D, 2.0D,
                 "【第一人称·右键蓄力·抬起阶段】额外往前的平移（前后）。");
-        spearAnim(builder, "first_person.use.x_raise", -65.0D, -180.0D, 180.0D,
+        spearAnim(builder, "first_person.use.x_raise", -90.0D, -180.0D, 180.0D,
                 "【第一人称·右键蓄力·抬起阶段】绕 X 轴压平的角度（度）。");
-        spearAnim(builder, "first_person.use.x_lower", -35.0D, -180.0D, 180.0D,
+        spearAnim(builder, "first_person.use.x_lower", -30.0D, -180.0D, 180.0D,
                 "【第一人称·右键蓄力·力竭下压阶段】绕 X 轴的角度（度）。");
         spearAnim(builder, "first_person.use.x_back", 100.0D, -180.0D, 180.0D,
                 "【第一人称·右键蓄力·回抬阶段】绕 X 轴的角度（度）。");
         spearAnim(builder, "first_person.use.x_sway", -0.5D, -90.0D, 90.0D,
                 "【第一人称·右键蓄力·疲劳摇晃】叠加到 X 轴的角度系数。");
-        spearAnim(builder, "first_person.use.yaw", 90.0D, -180.0D, 180.0D,
+        spearAnim(builder, "first_person.use.yaw", 0.0D, -180.0D, 180.0D,
                 "【第一人称·右键蓄力·收矛阶段】绕 -Y 轴把矛头收到准星附近的角度（度）。");
         spearAnim(builder, "first_person.use.yaw_sway", 2.0D, -90.0D, 90.0D,
                 "【第一人称·右键蓄力·疲劳摇晃】叠加到 Y 轴的角度系数。");
@@ -228,19 +228,19 @@ public final class FutureTinkerConfig {
                 "【第一人称·右键蓄力】绕 X 轴旋转的支点高度（格）。");
         spearAnim(builder, "first_person.use.pivot_x", 0.15D, -2.0D, 2.0D,
                 "【第一人称·右键蓄力】绕 Y 轴旋转的支点左右偏移（格，左撇子自动取反）。");
-        spearAnim(builder, "first_person.attack.side", 0.1D, -2.0D, 2.0D,
+        spearAnim(builder, "first_person.attack.side", 0.5D, -2.0D, 2.0D,
                 "【第一人称·左键戳刺·起手】左右平移（格）。");
         spearAnim(builder, "first_person.attack.up", -0.075D, -2.0D, 2.0D,
                 "【第一人称·左键戳刺·起手】上下平移（格）。");
         spearAnim(builder, "first_person.attack.forward", 0.65D, -3.0D, 3.0D,
                 "【第一人称·左键戳刺·起手】前后平移（格）。");
-        spearAnim(builder, "first_person.attack.push", -0.25D, -3.0D, 3.0D,
+        spearAnim(builder, "first_person.attack.push", 0.6D, -3.0D, 3.0D,
                 "【第一人称·左键戳刺·收尾】沿视线再送出去的距离（负数=往前）。");
         spearAnim(builder, "third_person.use.forward", 0.38D, 0.0D, 3.0D,
                 "【第三人称·右键蓄力·压低阶段】整根矛往前的位移（原版 forward_movement，格）。");
-        spearAnim(builder, "third_person.use.x_raise", 70.0D, -180.0D, 180.0D,
+        spearAnim(builder, "third_person.use.x_raise", 150.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力·压低阶段】绕 X 轴放平的角度（度）。");
-        spearAnim(builder, "third_person.use.x_swing", -40.0D, -180.0D, 180.0D,
+        spearAnim(builder, "third_person.use.x_swing", 30.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力·挥动阶段】绕 X 轴的角度（度）。");
         spearAnim(builder, "third_person.use.yaw", 90.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力·压低阶段】绕 Y 轴摆动的角度（度，左撇子自动取反）。");
@@ -248,15 +248,15 @@ public final class FutureTinkerConfig {
                 "【第三人称·右键蓄力·挥动收尾】Y 轴角度的额外系数。");
         spearAnim(builder, "third_person.use.pivot_x", -0.03125D, -2.0D, 2.0D,
                 "【第三人称·右键蓄力】绕 X 轴旋转支点的 X 偏移（格）。");
-        spearAnim(builder, "third_person.use.pivot_z", 0.125D, -2.0D, 2.0D,
+        spearAnim(builder, "third_person.use.pivot_z", -0.5D, -2.0D, 2.0D,
                 "【第三人称·右键蓄力】绕 X/Y 轴旋转支点的 Z 偏移（格）。");
-        spearAnim(builder, "third_person.attack.x_rot", 0.0D, -180.0D, 180.0D,
+        spearAnim(builder, "third_person.attack.x_rot", 10.0D, -180.0D, 180.0D,
                 "【第三人称·左键戳刺/挖掘】绕 X 轴前压的角度（0=只平移；调到 70 会变成「从脑后挥到脑前」）。");
-        spearAnim(builder, "third_person.attack.tx", -0.423D, -2.0D, 2.0D,
+        spearAnim(builder, "third_person.attack.tx", -0.2D, -2.0D, 2.0D,
                 "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 X 分量。");
-        spearAnim(builder, "third_person.attack.ty", -0.31D, -2.0D, 2.0D,
+        spearAnim(builder, "third_person.attack.ty", 0.5D, -2.0D, 2.0D,
                 "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Y 分量。");
-        spearAnim(builder, "third_person.attack.tz", 0.852D, -2.0D, 2.0D,
+        spearAnim(builder, "third_person.attack.tz", 0.0D, -2.0D, 2.0D,
                 "【第三人称·左键戳刺/挖掘】前送方向的手部坐标系 Z 分量（三个分量同时取反=往后缩）。");
         spearAnim(builder, "jab.min_range", 2.0D, 0.0D, 16.0D,
                 "【判定·左键戳刺】能打到的最短距离（格）。");
