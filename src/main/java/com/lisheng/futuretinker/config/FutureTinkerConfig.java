@@ -260,17 +260,17 @@ public final class FutureTinkerConfig {
         // ---- 第三人称 · 右键蓄力 ----
         spearAnim(builder, "tp_use_forward", 0.38D, 0.0D, 3.0D,
                 "【第三人称·右键蓄力·压低阶段】整根矛往前的位移（原版 forward_movement，格）。");
-        spearAnim(builder, "tp_use_x_raise", 150.0D, -180.0D, 180.0D,
+        spearAnim(builder, "tp_use_x_raise", 70.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力·压低阶段】绕 X 轴放平的角度（度）。");
-        spearAnim(builder, "tp_use_x_swing", 30.0D, -180.0D, 180.0D,
+        spearAnim(builder, "tp_use_x_swing", -40.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力·挥动阶段】绕 X 轴的角度（度）。");
         spearAnim(builder, "tp_use_yaw", 90.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力·压低阶段】绕 Y 轴摆动的角度（度，左撇子自动取反）。");
         spearAnim(builder, "tp_use_yaw_extra", 3.0D, -90.0D, 90.0D,
                 "【第三人称·右键蓄力·挥动收尾】Y 轴角度的额外系数。");
-        spearAnim(builder, "tp_use_pivot_x", 0.0D, -2.0D, 2.0D,
+        spearAnim(builder, "tp_use_pivot_x", -0.03125D, -2.0D, 2.0D,
                 "【第三人称·右键蓄力】绕 X 轴旋转支点的 X 偏移（格）。");
-        spearAnim(builder, "tp_use_pivot_z", -0.5D, -2.0D, 2.0D,
+        spearAnim(builder, "tp_use_pivot_z", 0.125D, -2.0D, 2.0D,
                 "【第三人称·右键蓄力】绕 X/Y 轴旋转支点的 Z 偏移（格）。");
 
         // ---- 第三人称 · 右键蓄力：恒定位置/角度修正 ----
@@ -280,9 +280,9 @@ public final class FutureTinkerConfig {
                 "【第三人称·右键蓄力】恒定的上下位移（格，正=往上）。");
         spearAnim(builder, "tp_use_offset_z", 0.0D, -2.0D, 2.0D,
                 "【第三人称·右键蓄力】恒定的前后位移（格，负=往角色身后，正=往身前）。");
-        spearAnim(builder, "tp_use_rot_x", 30.0D, -180.0D, 180.0D,
+        spearAnim(builder, "tp_use_rot_x", 0.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力】恒定的绕 X 轴旋转（度，俯仰）。");
-        spearAnim(builder, "tp_use_rot_y", 30.0D, -180.0D, 180.0D,
+        spearAnim(builder, "tp_use_rot_y", 0.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力】恒定的绕 Y 轴旋转（度，XZ 平面内转，正=逆时针；按手取反）。");
         spearAnim(builder, "tp_use_rot_z", 0.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力】恒定的绕 Z 轴旋转（度，滚转；按手取反）。");
