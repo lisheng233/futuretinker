@@ -17,10 +17,4 @@ public interface HumanoidModelAccessor {
 
     @Accessor("leftArm")
     ModelPart futuretinker$getLeftArm();
-
-    @Accessor("head")
-    ModelPart futuretinker$getHead();
-
-    @Accessor("body")
-    ModelPart futuretinker$getBody();
 }

@@ -2,7 +2,6 @@ package com.lisheng.futuretinker.spear;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -15,30 +14,18 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
 /**
- * 原版 26.3 {@code net.minecraft.client.model.effects.SpearAnimations} 的移植。
+ * 原版 1.21.11 {@code SpearAnimations} 的移植：压低、疲劳摇晃、放下、回抬与戳刺。
  *
- * <p>26.3 的反编译源在 {@code .art-work/spear263/net/minecraft/client/model/effects/SpearAnimations.java}，
- * 这里逐行照抄公式与符号方向：</p>
- * <ul>
- *   <li>{@code firstPersonUse} / {@code firstPersonAttack}：第一人称；</li>
- *   <li>{@code thirdPersonUseItem}：第三人称手持物品（压低 / 摇晃 / 放下 / 回抬），注意原版用
- *       {@link Axis#XN}（<b>负</b> X 轴）而不是 XP；</li>
- *   <li>{@code thirdPersonAttackItem}：第三人称挥击时物品自身的旋转/位移；</li>
- *   <li>{@code thirdPersonHandUse} / {@code thirdPersonAttackHand}：第三人称手臂姿势。</li>
- * </ul>
- *
- * <p>原版的动画由 {@code KineticWeapon} 组件的阶段阈值驱动；这里换成
- * {@link SpearCharge.Timings} 的四段（激活 / engaged / tired / disengaged），
- * {@code UseParams} 的公式保持一致。第三人称那几个可调的量（70/40/90/3/pivot/forward）
- * 留在 TOML 的 {@code [spear.animation] tp_use_*} 里，其余数值全部硬编码在本文件。</p>
+ * <p>原版的动画由 {@code KineticWeapon} 组件的几个阶段阈值驱动；这里换成
+ * {@link SpearCharge.Timings} 的四段（激活 / engaged / tired / disengaged）。
+ * 公式与常数照抄原版，见 1.21.11 的 {@code SpearAnimations.UseParams} /
+ * {@code firstPersonUse} / {@code firstPersonAttack} / {@code thirdPersonUseItem} /
+ * {@code thirdPersonAttackItem}。</p>
  */
 @OnlyIn(Dist.CLIENT)
 public final class SpearAnimation {
     private static final float DEG = (float) (Math.PI / 180.0);
     private static final float PI = (float) Math.PI;
-
-    /** 待机时主手前举的角度（原版没有这段，是我们的固定姿势，写死在这里）。 */
-    private static final float ARM_IDLE_X_ROT = -70.0F;
 
     private SpearAnimation() {}
 
@@ -71,7 +58,6 @@ public final class SpearAnimation {
         }
     }
 
-    /** 26.3 {@code UseParams.fromKineticWeapon}，阶段换成 {@link SpearCharge.Timings}。 */
     public static Params params(IToolStackView tool, float ticks) {
         SpearCharge.Timings timings = SpearCharge.timings(tool);
         float delay = timings.activation();
@@ -93,133 +79,151 @@ public final class SpearAnimation {
                 raiseBack, intensity, slow, fast);
     }
 
-    /** 26.3 {@code firstPersonUse}。 */
+    /**
+     * 第一人称：按住右键压低。
+     *
+     * <p>逐行照抄 1.21.11 {@code SpearAnimations.firstPersonUse}：先绕 X 轴把矛压平，
+     * 再绕 -Y 轴把矛头收到准星附近。此前把第二段写成了 Z 轴滚转，导致右键全程竖直；
+     * 原版的命中反馈下压没有对应状态，省略。</p>
+     */
     public static void firstPersonUse(PoseStack poseStack, float ticks, HumanoidArm arm, ItemStack stack) {
         Params p = params(ToolStack.from(stack), ticks);
-        int invert = arm == HumanoidArm.RIGHT ? 1 : -1;
+        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.translate(
-                invert * (p.raise * 0.15F + p.raiseEnd * -0.05F + p.sway * -0.1F + p.swaySlow * 0.005F),
-                p.raise * -0.075F + p.raiseMiddle * 0.075F + p.swayFast * 0.01F,
-                p.raiseStart * 0.05F + p.raiseEnd * -0.05F + p.swaySlow * 0.005F);
+                side * (float) (p.raise * v("fp_use_side") + p.lower * v("fp_use_lower_side")
+                        + p.sway * v("fp_use_sway_side") + p.swayFast * v("fp_use_sway_fast_side")),
+                (float) (p.raise * v("fp_use_up") + p.raiseMiddle * v("fp_use_middle_up")
+                        + p.swayFast * v("fp_use_sway_fast_up")),
+                (float) (p.raiseStart * v("fp_use_start_forward") + p.lower * v("fp_use_lower_forward")
+                        + p.swaySlow * v("fp_use_sway_slow_forward")));
+        // 第一段抬起时整根矛再往玩家手侧收一点、并往前送一点
+        poseStack.translate(side * v("fp_use_extra_side") * p.raise, 0.0F,
+                v("fp_use_extra_forward") * p.raise);
         rotateAround(poseStack, Axis.XP.rotationDegrees(
-                        -65.0F * easeInOutBack(p.raise)
-                                - 35.0F * p.lower
-                                + 100.0F * p.raiseBack
-                                + -0.5F * p.swayFast),
-                0.0F, 0.1F, 0.0F);
+                        (float) (v("fp_use_x_raise") * easeInOutBack(p.raise)
+                                + v("fp_use_x_lower") * p.lower
+                                + v("fp_use_x_back") * p.raiseBack
+                                + v("fp_use_x_sway") * p.swayFast)),
+                0.0F, v("fp_use_pivot_y"), 0.0F);
+        // 原版用 Axis.YN（绕 -Y），角度按左右手取反
         rotateAround(poseStack, Axis.YN.rotationDegrees(
-                        invert * (-90.0F * progress(p.raise, 0.5F, 0.55F)
-                                + 90.0F * p.sway + 2.0F * p.swaySlow)),
-                invert * 0.15F, 0.0F, 0.0F);
-    }
-
-    /** 26.3 {@code firstPersonAttack}。 */
-    public static void firstPersonAttack(float attack, PoseStack poseStack, HumanoidArm arm) {
-        int invert = arm == HumanoidArm.RIGHT ? 1 : -1;
-        float startingAmount = easeInOutSine(progress(attack, 0.0F, 0.05F));
-        float middleAmount = easeOutBack(progress(attack, 0.05F, 0.2F));
-        float endingAmount = easeInOutExpo(progress(attack, 0.4F, 1.0F));
-        poseStack.translate(invert * 0.1F * (startingAmount - middleAmount),
-                -0.075F * (startingAmount - endingAmount),
-                0.65F * (startingAmount - middleAmount));
-        poseStack.mulPose(Axis.XP.rotationDegrees(-70.0F * (startingAmount - endingAmount)));
-        poseStack.translate(0.0F, 0.0F, -0.25F * (endingAmount - middleAmount));
-    }
-
-    /** 26.3 {@code thirdPersonUseItem}。{@code swingAnimation} 是 0~1 的挥击进度。 */
-    public static void thirdPersonUse(PoseStack poseStack, ItemStack stack, float timeHeld,
-            float swingAnimation, HumanoidArm arm) {
-        Params p = params(ToolStack.from(stack), timeHeld);
-        int invert = arm == HumanoidArm.RIGHT ? 1 : -1;
-        float attack = easeInQuad(progress(swingAnimation, 0.05F, 0.2F));
-        float retract = easeInOutExpo(progress(swingAnimation, 0.4F, 1.0F));
-        float raiseModified = 1.0F - easeOutBack(1.0F - p.raise);
-        float forward = tp("tp_use_forward");
-        // 原版：translate(0, -hitFeedback*0.4, -forward*(raiseModified - raiseBack) + hitFeedback)
-        // 命中反馈（hitFeedback）没有对应状态，省略。
-        poseStack.translate(0.0F, 0.0F, -forward * (raiseModified - p.raiseBack));
-        // 原版用 Axis.XN（负 X 轴）；写成 XP 就是反方向，之前一直调不对就是这里
-        rotateAround(poseStack, Axis.XN.rotationDegrees(
-                        (float) (tp("tp_use_x_raise") * (p.raise - p.raiseBack)
-                                - tp("tp_use_x_swing") * (attack - retract))),
-                0.0F, tp("tp_use_pivot_x"), tp("tp_use_pivot_z"));
-        rotateAround(poseStack, Axis.YP.rotationDegrees(
-                        invert * (float) (tp("tp_use_yaw")
-                                * (p.raise - p.sway + tp("tp_use_yaw_extra") * retract + attack))),
-                0.0F, 0.0F, tp("tp_use_pivot_z"));
-    }
-
-    /** 26.3 {@code thirdPersonAttackItem}。 */
-    public static void thirdPersonAttack(PoseStack poseStack, float swingAnimation, HumanoidArm arm) {
-        if (swingAnimation <= 0.0F) {
-            return;
-        }
-        float attack = easeInQuad(progress(swingAnimation, 0.05F, 0.2F));
-        float retract = easeInOutExpo(progress(swingAnimation, 0.4F, 1.0F));
-        rotateAround(poseStack, Axis.XN.rotationDegrees(
-                        (float) tp("tp_use_x_raise") * (attack - retract)),
-                0.0F, -0.125F, 0.125F);
-        poseStack.translate(0.0F, tp("tp_use_forward") * (attack - retract), 0.0F);
+                        side * (float) (-v("fp_use_yaw") * progress(p.raise, 0.5F, 0.55F)
+                                + v("fp_use_yaw") * p.sway + v("fp_use_yaw_sway") * p.swaySlow)),
+                side * v("fp_use_pivot_x"), 0.0F, 0.0F);
     }
 
     /**
-     * 第三人称手臂：26.3 {@code thirdPersonHandUse} / {@code thirdPersonAttackHand}。
+     * 第一人称戳刺：逐行照抄 1.21.11 {@code SpearAnimations.firstPersonAttack}。
      *
-     * <p>蓄力时完全按原版：手臂由<b>头部旋转</b>决定（{@code head.yRot/head.xRot}），
-     * 钳制范围是原版的 yRot ±60°、xRot -120°~30°（此前写反了），
-     * 只有滑翔/游泳时才额外减 0.9599311。挥手时用原版的
-     * {@code 90*prepare - 120*attack + 30*retract}。</p>
+     * <p>反编译源（{@code .art-work/spear1211/hcz_src/hcz.java} 第 90~97 行）就是三段：
+     * 平移 {@code (side*0.1*(p4-p5), -0.075*(p4-p6), 0.65*(p4-p5))}、
+     * 绕 Y 轴 {@code -70*(p4-p6)}、再向前 {@code -0.25*(p6-p5)}。
+     * **没有** Z 轴翻滚，也不该只有一个平移——绕 Y 的那 70° 才是把矛头甩向正前方的那一下。</p>
      */
-    public static void applyArmPose(Player player, ModelPart rightArm, ModelPart leftArm,
-            ModelPart head, ModelPart body) {
+    public static void firstPersonAttack(float attackProgress, PoseStack poseStack, HumanoidArm arm) {
+        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        float p4 = easeInOutSine(progress(attackProgress, 0.0F, 0.05F));
+        float p5 = easeOutBack(progress(attackProgress, 0.05F, 0.2F));
+        float p6 = easeInOutExpo(progress(attackProgress, 0.4F, 1.0F));
+        float strike = p4 - p5;   // 挥出进度：0 = 还在待机，峰值 = 戳出去的那一刻
+        poseStack.translate(side * v("fp_attack_side") * strike,
+                v("fp_attack_up") * (p4 - p6),
+                v("fp_attack_forward") * strike);
+        poseStack.translate(0.0F, 0.0F, v("fp_attack_push") * (p6 - p5));
+        // 三轴旋转是**恒定角度**：整个动画都不变，用来把矛从模型 display 的朝向掰到想要的方向
+        // （例如绕 X 转 90 度 = 从沿 Y 变成沿 Z）。默认 0 = 保持 display 的朝向。
+        poseStack.mulPose(Axis.XP.rotationDegrees(v("fp_attack_x_rot")));
+        poseStack.mulPose(Axis.YP.rotationDegrees(v("fp_attack_y_rot")));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(v("fp_attack_z_rot")));
+    }
+
+    /** 第三人称：手持物品的压低/摇晃/放下。调用点在物品渲染之前（已经做完 hand transform）。 */
+    public static void thirdPersonUse(PoseStack poseStack, ItemStack stack, float ticks,
+            HumanoidArm arm) {
+        ToolStack tool = ToolStack.from(stack);
+        SpearCharge.Timings timings = SpearCharge.timings(tool);
+        Params p = params(tool, ticks);
+        int side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        float normal = Mth.clamp(ticks / (float) timings.total(), 0.0F, 1.0F);
+        float p6 = easeInQuad(progress(normal, 0.05F, 0.2F));
+        float p7 = easeInOutExpo(progress(normal, 0.4F, 1.0F));
+        float raise = 1.0F - easeOutBack(1.0F - p.raise);
+        poseStack.translate(0.0F, 0.0F, -v("tp_use_forward") * (raise - p.raiseBack));
+        rotateAround(poseStack, Axis.XP.rotationDegrees(
+                        (float) (v("tp_use_x_raise") * (p.raise - p.raiseBack)
+                                + v("tp_use_x_swing") * (p6 - p7))),
+                0.0F, v("tp_use_pivot_x"), v("tp_use_pivot_z"));
+        rotateAround(poseStack, Axis.YP.rotationDegrees(
+                        side * (float) (v("tp_use_yaw")
+                                * (p.raise - p.sway + v("tp_use_yaw_extra") * p7 + p6))),
+                0.0F, 0.0F, v("tp_use_pivot_z"));
+        // 恒定修正：先摆正角度（绕手部原点），再按手部坐标系微调位置
+        poseStack.mulPose(Axis.XP.rotationDegrees(v("tp_use_rot_x")));
+        poseStack.mulPose(Axis.YP.rotationDegrees(side * v("tp_use_rot_y")));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * v("tp_use_rot_z")));
+        poseStack.translate(side * v("tp_use_offset_x"), v("tp_use_offset_y"), v("tp_use_offset_z"));
+    }
+
+    /** 第三人称戳刺：原版 thirdPersonAttackItem。{@code attack} 是 0~1 的挥击进度。 */
+    public static void thirdPersonAttack(PoseStack poseStack, float attack, HumanoidArm arm) {
+        if (attack <= 0.0F) {
+            return;
+        }
+        float p6 = easeInQuad(progress(attack, 0.05F, 0.2F));
+        float p7 = easeInOutExpo(progress(attack, 0.4F, 1.0F));
+        float k = v("tp_use_forward") * (p6 - p7);
+        if (v("tp_attack_x_rot") != 0.0F) {
+            rotateAround(poseStack, Axis.XP.rotationDegrees(v("tp_attack_x_rot") * (p6 - p7)),
+                    0.0F, -0.125F, 0.125F);
+        }
+        poseStack.translate(v("tp_attack_tx") * k, v("tp_attack_ty") * k, v("tp_attack_tz") * k);
+    }
+
+    /** 第三人称手臂：把主手抬到向前的持矛姿势，并按原版加疲劳摇晃。 */
+    public static void applyArmPose(Player player, ModelPart rightArm, ModelPart leftArm) {
         ItemStack stack = player.getMainHandItem();
         if (!SpearContent.isSpear(stack)) {
             return;
         }
         boolean rightHanded = player.getMainArm() == HumanoidArm.RIGHT;
         ModelPart main = rightHanded ? rightArm : leftArm;
-        int invert = rightHanded ? 1 : -1;
-        float swing = Mth.clamp(player.getAttackAnim(
-                Minecraft.getInstance().getFrameTime()), 0.0F, 1.0F);
+        ModelPart off = rightHanded ? leftArm : rightArm;
+        int side = rightHanded ? 1 : -1;
 
-        if (SpearClientState.isCharging(player)) {
-            main.yRot = -0.1F * invert + head.yRot;
-            main.xRot = -PI / 2.0F + head.xRot + 0.8F;
-            if (player.isFallFlying() || player.isSwimming()) {
-                main.xRot -= 0.9599311F;
+        // 非蓄力：手臂常态就前举 70°（先把手的位置定下来），长矛是水平持握；
+        // 左键/挖掘时在同一姿势上再做一次前压。不这么做的话待机手臂垂着，
+        // 矛在手里就是竖的（用户看到的「始终在 Y 轴」）。
+        if (!SpearClientState.isCharging(player)) {
+            float punch = 0.0F;
+            if (player.swinging) {
+                float swing = Mth.clamp(player.getAttackAnim(
+                        net.minecraft.client.Minecraft.getInstance().getFrameTime()), 0.0F, 1.0F);
+                punch = Mth.sin(PI * swing);          // 0 → 1 → 0，方向无关
             }
-            main.yRot = DEG * Mth.clamp(main.yRot / DEG, -60.0F, 60.0F);
-            main.xRot = DEG * Mth.clamp(main.xRot / DEG, -120.0F, 30.0F);
-
-            Params p = params(ToolStack.from(stack), SpearClientState.chargeTicks(player));
-            main.yRot += -invert * p.swayFast * DEG * p.swayIntensity;
-            main.zRot += -invert * p.swaySlow * DEG * p.swayIntensity * 0.5F;
-            main.xRot += DEG * (-40.0F * p.raiseStart + 30.0F * p.raiseMiddle
-                    - 20.0F * p.raiseEnd + 20.0F * p.lower + 10.0F * p.raiseBack
-                    + 0.6F * p.swaySlow * p.swayIntensity);
+            main.xRot = (float) (v("arm_idle_x_rot") * DEG
+                    + v("arm_attack_x_rot_delta") * DEG * punch);
+            main.yRot = 0.0F;
+            main.zRot = 0.0F;
             return;
         }
-
-        if (swing > 0.0F) {
-            // 26.3 thirdPersonAttackHand
-            rightArm.yRot -= body.yRot;
-            leftArm.yRot -= body.yRot;
-            leftArm.xRot -= body.yRot;
-            float prepare = easeInOutSine(progress(swing, 0.0F, 0.05F));
-            float attack = easeInQuad(progress(swing, 0.05F, 0.2F));
-            float retract = easeInOutExpo(progress(swing, 0.4F, 1.0F));
-            main.xRot += (90.0F * prepare - 120.0F * attack + 30.0F * retract) * DEG;
-            return;
-        }
-
-        // 待机：原版没有这段，是我们固定的前举姿势（否则矛在手里是竖的）
-        main.xRot = ARM_IDLE_X_ROT * DEG;
-        main.yRot = 0.0F;
+        // 蓄力时手臂完全由这里决定，**不再叠加原版的走路/手臂摆动**：
+        // 原来 main.xRot 取自 off.xRot、main.zRot 只做 +=，玩家一动矛就跟着晃。
+        main.xRot = -0.1F * side;
+        main.yRot = -PI / 2.0F + 0.8F - 0.9599311F;
         main.zRot = 0.0F;
+        main.xRot = Mth.clamp(main.xRot, -60.0F * DEG, 60.0F * DEG);
+        main.yRot = Mth.clamp(main.yRot, -120.0F * DEG, 30.0F * DEG);
+
+        Params p = params(ToolStack.from(stack), SpearClientState.chargeTicks(player));
+        main.xRot += -side * p.swayFast * p.swayIntensity * DEG;
+        main.zRot += -side * p.swaySlow * p.swayIntensity * DEG * 0.5F;
+        main.yRot += DEG * (-40.0F * p.raiseStart + 30.0F * p.raiseMiddle
+                - 20.0F * p.raiseEnd + 20.0F * p.lower + 10.0F * p.raiseBack
+                + 0.6F * p.swaySlow * p.swayIntensity);
     }
 
-    /** 读一条第三人称可调项（{@code [spear.animation] tp_use_*}）。 */
-    private static float tp(String key) {
+    /** 读一条动画配置。 */
+    private static float v(String key) {
         return (float) com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim(key);
     }
 

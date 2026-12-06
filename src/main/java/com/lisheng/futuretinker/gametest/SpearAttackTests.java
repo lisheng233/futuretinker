@@ -143,14 +143,14 @@ public final class SpearAttackTests {
             helper.fail("读配置失败: " + e);
             return;
         }
-        String changed = original.replaceFirst("(?m)^(\\s*tp_use_forward\\s*=\\s*)-?[0-9.]+", "$1" + 2.5D);
-        helper.assertTrue(!changed.equals(original), "测试前提：文件里没找到 tp_use_forward 这一行");
+        String changed = original.replaceFirst("(?m)^(\\s*arm_idle_x_rot\\s*=\\s*)-?[0-9.]+", "$1" + 33.5D);
+        helper.assertTrue(!changed.equals(original), "测试前提：文件里没找到 arm_idle_x_rot 这一行");
         try {
             java.nio.file.Files.writeString(file, changed, java.nio.charset.StandardCharsets.UTF_8);
             com.lisheng.futuretinker.config.FutureTinkerConfig.invalidateSpearAnimFileCacheForTest();
-            double actual = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("tp_use_forward");
-            helper.assertTrue(Math.abs(actual - 2.5D) < 1.0E-6D,
-                    "改文件后 tp_use_forward 应该是 2.5，实际读到 " + actual + "（热读没生效？）");
+            double actual = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("arm_idle_x_rot");
+            helper.assertTrue(Math.abs(actual - 33.5D) < 1.0E-6D,
+                    "改文件后 arm_idle_x_rot 应该是 33.5，实际读到 " + actual + "（热读没生效？）");
         } catch (java.io.IOException e) {
             helper.fail("写配置失败: " + e);
             return;
