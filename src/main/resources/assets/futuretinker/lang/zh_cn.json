@@ -47,5 +47,6 @@
   "modifier.futuretinker.riptide.flavor": "在水里或雨里蓄力，松手把自己发射出去。",
   "modifier.futuretinker.riptide.description": "按住右键蓄力（至少 10 tick），松手时若还在水中或雨中，就会沿视线方向发射出去，冷却 20 tick，消耗 1 点耐久。和忠诚、引雷互斥。",
   "tooltip.futuretinker.trident_head.trait": "三叉戟头特性：%s %s",
-  "tooltip.futuretinker.trident.incompatible": "激流与忠诚、引雷不能同时安装"
+  "tooltip.futuretinker.trident.incompatible": "激流与忠诚、引雷不能同时安装",
+  "item.futuretinker.wooden_spear": "木矛"
 }

@@ -37,13 +37,17 @@ public final class SpearClient {
     private static final ModelResourceLocation HAND_MODEL =
             new ModelResourceLocation(FutureTinker.id("spear_in_hand"), "inventory");
 
-    /** 蓄力专用：同一套贴图，只有第三人称的 yaw 差 180°（矛头朝前，不靠动画里硬翻）。 */
+    /** 蓄力专用：同一套贴图，只有第三人称的 yaw 差 180°。 */
     private static final ModelResourceLocation CHARGE_HAND_MODEL =
             new ModelResourceLocation(FutureTinker.id("spear_in_hand_charge"), "inventory");
 
-    /** 攻击/挖掘专用：第三人称把 sprite 的对角转成水平，矛长轴落在 X 轴上。 */
+    /** 攻击/挖掘专用。 */
     private static final ModelResourceLocation ATTACK_HAND_MODEL =
             new ModelResourceLocation(FutureTinker.id("spear_in_hand_attack"), "inventory");
+
+    /** 复刻的原版木矛：单一一套 32×32 in-hand 模型（26.3 的 spear_in_hand 摆放）。 */
+    private static final ModelResourceLocation WOODEN_HAND_MODEL =
+            new ModelResourceLocation(FutureTinker.id("wooden_spear_in_hand"), "inventory");
 
     private SpearClient() {}
 
@@ -63,6 +67,11 @@ public final class SpearClient {
      */
     public static void renderHandModel(LivingEntity entity, ItemStack stack, ItemDisplayContext context,
             boolean leftHand, PoseStack poseStack, MultiBufferSource buffer, int light) {
+        if (SpearContent.woodenSpear() != null && stack.is(SpearContent.woodenSpear())) {
+            renderHandModel(entity, stack, context, leftHand, poseStack, buffer, light,
+                    WOODEN_HAND_MODEL);
+            return;
+        }
         ModelResourceLocation location = HAND_MODEL;
         if (entity instanceof net.minecraft.world.entity.player.Player player) {
             if (SpearClientState.isCharging(player)) {

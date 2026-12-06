@@ -33,12 +33,15 @@ import slimeknights.tconstruct.tools.stats.HeadMaterialStats;
 public final class SpearContent {
     public static final String ID = "spear";
     public static final String HEAD_ID = "spear_head";
+    /** 复刻的原版木矛 id（26.3 的 {@code minecraft:wooden_spear}）。 */
+    public static final String WOODEN_SPEAR_ID = "wooden_spear";
 
     /** 工具定义 id = {@code futuretinker:spear}，数据在 {@code data/futuretinker/tinkering/tool_definitions/spear.json}。 */
     public static final ToolDefinition DEFINITION = ToolDefinition.create(FutureTinker.id(ID));
 
     private static Item spear;
     private static Item spearHead;
+    private static Item woodenSpear;
     private static Item spearHeadCast;
     private static Item spearHeadSandCast;
     private static Item spearHeadRedSandCast;
@@ -51,6 +54,10 @@ public final class SpearContent {
         }
         event.register(Registries.ITEM, FutureTinker.id(ID),
                 () -> spear = new SpearItem(new Item.Properties().stacksTo(1), DEFINITION));
+        // 复刻 26.3 的原版木矛（普通物品，不走匠魂部件）
+        event.register(Registries.ITEM, FutureTinker.id(WOODEN_SPEAR_ID),
+                () -> woodenSpear = new WoodenSpearItem(new Item.Properties()
+                        .stacksTo(1).durability(WoodenSpearItem.DURABILITY)));
         event.register(Registries.ITEM, FutureTinker.id(HEAD_ID),
                 () -> spearHead = new ToolPartItem(new Item.Properties(), HeadMaterialStats.ID));
         // 三种铸模：金（可反复用）/ 沙子 / 红沙（一次性的），都是同一个矛头的模具
@@ -83,5 +90,16 @@ public final class SpearContent {
 
     public static boolean isSpear(ItemStack stack) {
         return !stack.isEmpty() && stack.is(spear());
+    }
+
+
+    /** 复刻的原版木矛。 */
+    public static Item woodenSpear() {
+        return woodenSpear;
+    }
+
+    /** 所有「长矛类」武器（匠魂长矛 + 复刻的木矛），戳刺判定共用一套。 */
+    public static boolean isJabWeapon(ItemStack stack) {
+        return isSpear(stack) || (woodenSpear != null && stack.is(woodenSpear));
     }
 }

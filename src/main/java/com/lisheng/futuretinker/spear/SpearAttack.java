@@ -43,7 +43,7 @@ public final class SpearAttack {
 
     public static void onAttack(AttackEntityEvent event) {
         Player player = event.getEntity();
-        if (!SpearContent.isSpear(player.getMainHandItem()) || player.isSpectator()) {
+        if (!SpearContent.isJabWeapon(player.getMainHandItem()) || player.isSpectator()) {
             return;
         }
         if (player.distanceTo(event.getTarget()) < MIN_JAB_RANGE) {
@@ -64,7 +64,7 @@ public final class SpearAttack {
     }
 
     public static void onCritical(CriticalHitEvent event) {
-        if (SpearContent.isSpear(event.getEntity().getMainHandItem())) {
+        if (SpearContent.isJabWeapon(event.getEntity().getMainHandItem())) {
             // DENY = 这一下不是暴击（既不乘 1.5，也不出暴击粒子）
             event.setResult(Event.Result.DENY);
         }
@@ -73,7 +73,7 @@ public final class SpearAttack {
     /** 拿着长矛左键方块：不挖方块，改成戳刺（原版长矛的行为）。 */
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         Player player = event.getEntity();
-        if (!SpearContent.isSpear(player.getMainHandItem())) {
+        if (!SpearContent.isJabWeapon(player.getMainHandItem())) {
             return;
         }
         event.setUseBlock(Event.Result.DENY);
@@ -86,13 +86,13 @@ public final class SpearAttack {
     /** 拿着长矛左键空气：客户端把这次挥击发给服务端，服务端才有机会用放大的碰撞箱判定。 */
     public static void onLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
         if (event.getLevel().isClientSide()
-                && SpearContent.isSpear(event.getEntity().getMainHandItem())) {
+                && SpearContent.isJabWeapon(event.getEntity().getMainHandItem())) {
             SpearNetwork.sendSwing();
         }
     }
 
     public static void serverSwing(ServerPlayer player) {
-        if (player != null && SpearContent.isSpear(player.getMainHandItem())) {
+        if (player != null && SpearContent.isJabWeapon(player.getMainHandItem())) {
             sweep(player, null);
         }
     }

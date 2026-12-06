@@ -45,11 +45,11 @@ public abstract class ItemInHandLayerMixin {
             poseStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180.0F));
         }
 
-        if (!(entity instanceof Player player) || !SpearContent.isSpear(stack)) {
+        if (!(entity instanceof Player player) || !SpearContent.isJabWeapon(stack)) {
             return;
         }
         float partialTicks = Minecraft.getInstance().getFrameTime();
-        if (SpearClientState.isCharging(player)) {
+        if (SpearContent.isSpear(stack) && SpearClientState.isCharging(player)) {
             SpearAnimation.thirdPersonUse(poseStack, stack,
                     SpearClientState.chargeTicks(player, partialTicks),
                     player.getAttackAnim(partialTicks), arm);
