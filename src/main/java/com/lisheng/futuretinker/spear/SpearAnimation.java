@@ -120,8 +120,7 @@ public final class SpearAnimation {
      * 绕 Y 轴 {@code -70*(p4-p6)}、再向前 {@code -0.25*(p6-p5)}。
      * **没有** Z 轴翻滚，也不该只有一个平移——绕 Y 的那 70° 才是把矛头甩向正前方的那一下。</p>
      */
-    public static void firstPersonAttack(float attackProgress, PoseStack poseStack, HumanoidArm arm,
-            boolean applyUpVector) {
+    public static void firstPersonAttack(float attackProgress, PoseStack poseStack, HumanoidArm arm) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         float p4 = easeInOutSine(progress(attackProgress, 0.0F, 0.05F));
         float p5 = easeOutBack(progress(attackProgress, 0.05F, 0.2F));
@@ -131,11 +130,6 @@ public final class SpearAnimation {
                 v("fp_attack_up") * (p4 - p6),
                 v("fp_attack_forward") * strike);
         poseStack.translate(0.0F, 0.0F, v("fp_attack_push") * (p6 - p5));
-        // 可配置的「向上向量」：整段挥击都是常量，不乘挥出进度（乘了就只在戳出去那一两帧出现）。
-        // 只有「按住左键挖方块」不加（由调用方传入 false），打实体和打空气都加。
-        if (applyUpVector) {
-            poseStack.translate(0.0F, v("fp_attack_up_vector"), 0.0F);
-        }
         // 三轴旋转是**恒定角度**：整个动画都不变，用来把矛从模型 display 的朝向掰到想要的方向
         // （例如绕 X 转 90 度 = 从沿 Y 变成沿 Z）。默认 0 = 保持 display 的朝向。
         poseStack.mulPose(Axis.XP.rotationDegrees(v("fp_attack_x_rot")));
@@ -212,9 +206,11 @@ public final class SpearAnimation {
             main.zRot = 0.0F;
             return;
         }
-        main.xRot = -0.1F * side + off.xRot;
-        main.yRot = -PI / 2.0F + off.yRot + 0.8F;
-        main.yRot -= 0.9599311F;
+        // 蓄力时手臂完全由这里决定，**不再叠加原版的走路/手臂摆动**：
+        // 原来 main.xRot 取自 off.xRot、main.zRot 只做 +=，玩家一动矛就跟着晃。
+        main.xRot = -0.1F * side;
+        main.yRot = -PI / 2.0F + 0.8F - 0.9599311F;
+        main.zRot = 0.0F;
         main.xRot = Mth.clamp(main.xRot, -60.0F * DEG, 60.0F * DEG);
         main.yRot = Mth.clamp(main.yRot, -120.0F * DEG, 30.0F * DEG);
 

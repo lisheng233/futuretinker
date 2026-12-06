@@ -249,8 +249,6 @@ public final class FutureTinkerConfig {
                 "【第一人称·左键戳刺·起手】前后平移（格）。");
         spearAnim(builder, "fp_attack_push", -0.25D, -3.0D, 3.0D,
                 "【第一人称·左键戳刺·收尾】沿视线再送出去的距离（负数=往前）。");
-        spearAnim(builder, "fp_attack_up_vector", 0.0D, -2.0D, 2.0D,
-                "【第一人称·左键戳刺】挥出时的向上位移（格，正=往上；乘挥出进度，收回时归零）。");
         spearAnim(builder, "fp_attack_x_rot", 0.0D, -180.0D, 180.0D,
                 "【第一人称·左键戳刺】恒定的绕 X 轴旋转（度，整个动画都不变；0=不转）。"
                         + "想「绕 X 转 90 度让矛从沿 Y 变成沿 Z」就填 90。");

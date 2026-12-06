@@ -59,10 +59,7 @@ public abstract class ItemInHandRendererMixin {
                     SpearClientInput.chargeTicks() + partialTicks, arm, stack);
         } else {
             this.applyItemArmTransform(poseStack, arm, equipProgress);
-            // 向上向量：打实体 + 打空气都加，只有「按住左键挖方块」不加
-            boolean applyUpVector = !(Minecraft.getInstance().hitResult
-                    instanceof net.minecraft.world.phys.BlockHitResult);
-            SpearAnimation.firstPersonAttack(swingProgress, poseStack, arm, applyUpVector);
+            SpearAnimation.firstPersonAttack(swingProgress, poseStack, arm);
         }
         boolean right = arm == HumanoidArm.RIGHT;
         com.lisheng.futuretinker.spear.SpearClient.renderHandModel(player, stack,
