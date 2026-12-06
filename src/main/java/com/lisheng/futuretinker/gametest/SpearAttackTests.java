@@ -124,6 +124,39 @@ public final class SpearAttackTests {
         helper.succeed();
     }
 
+    /**
+     * 配置真的被读到了：键名写错时 {@code spearAnim} 会静默返回 0，动画看起来就像「没动/乱掉」。
+     * 这里钉死几条当前默认值，防止键名和读取端再次脱节。
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
+    public static void spearAnimationConfigIsReadable(GameTestHelper helper) {
+        record Expectation(String key, double value) {}
+        Expectation[] expected = {
+                new Expectation("arm.idle_x_rot", 15.0D),
+                new Expectation("arm.attack_x_rot_delta", -45.0D),
+                new Expectation("first_person.use.x_raise", -90.0D),
+                new Expectation("first_person.use.yaw", 0.0D),
+                new Expectation("first_person.attack.side", 0.5D),
+                new Expectation("first_person.attack.push", 0.6D),
+                new Expectation("third_person.use.forward", 0.38D),
+                new Expectation("third_person.use.x_raise", 150.0D),
+                new Expectation("third_person.use.pivot_z", -0.5D),
+                new Expectation("third_person.attack.x_rot", 10.0D),
+                new Expectation("third_person.attack.tx", -0.2D),
+                new Expectation("third_person.attack.ty", 0.5D),
+                new Expectation("third_person.attack.tz", 0.0D),
+                new Expectation("jab.reach", 4.5D),
+        };
+        for (Expectation expectation : expected) {
+            double actual = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim(expectation.key());
+            helper.assertTrue(Math.abs(actual - expectation.value()) < 1.0E-6D,
+                    "配置 " + expectation.key() + " 应该是 " + expectation.value()
+                            + "，实际读到 " + actual + "（键名或读取端不匹配？）");
+        }
+        helper.succeed();
+    }
+
     @PrefixGameTestTemplate(false)
     @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
     public static void sweepHitsEveryTargetInFront(GameTestHelper helper) {

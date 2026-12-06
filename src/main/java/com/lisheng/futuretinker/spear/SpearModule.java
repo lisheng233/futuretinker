@@ -54,6 +54,30 @@ public final class SpearModule implements FtModule {
         // 材料统计类型必须在材料数据加载之前注册；模块关掉就不注册（关掉的模块什么都不注册）
         slimeknights.tconstruct.library.materials.MaterialRegistry.getInstance()
                 .registerStatType(ChargeMaterialStats.TYPE);
+        logAnimationConfig();
+    }
+
+    /**
+     * 把当前生效的动画配置打出来，方便对照 config/futuretinker-common.toml。
+     *
+     * <p>键名和读取端一旦脱节，{@code spearAnim} 会返回 0，动画看起来就像「没动/乱掉」，
+     * 但配置界面里数字还是对的——这条日志就是用来一眼看出游戏实际用的是不是 TOML 里的值。</p>
+     */
+    private static void logAnimationConfig() {
+        StringBuilder builder = new StringBuilder("Future Tinker: 长矛动画生效值");
+        for (String key : new String[] {
+                "arm.idle_x_rot", "arm.attack_x_rot_delta",
+                "first_person.use.x_raise", "first_person.use.yaw",
+                "first_person.attack.side", "first_person.attack.push",
+                "third_person.use.forward", "third_person.use.x_raise",
+                "third_person.use.x_swing", "third_person.use.pivot_z",
+                "third_person.attack.x_rot", "third_person.attack.tx",
+                "third_person.attack.ty", "third_person.attack.tz",
+                "jab.reach"}) {
+            builder.append("\n  ").append(key).append(" = ")
+                    .append(com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim(key));
+        }
+        FutureTinker.LOGGER.info(builder.toString());
     }
 
     @Override
