@@ -51,8 +51,7 @@ public abstract class ItemInHandLayerMixin {
         float partialTicks = Minecraft.getInstance().getFrameTime();
         if (SpearClientState.isCharging(player)) {
             SpearAnimation.thirdPersonUse(poseStack, stack,
-                    SpearClientState.chargeTicks(player, partialTicks),
-                    player.getAttackAnim(partialTicks), arm);
+                    SpearClientState.chargeTicks(player, partialTicks), arm);
         } else {
             SpearAnimation.thirdPersonAttack(poseStack, player.getAttackAnim(partialTicks), arm);
         }
