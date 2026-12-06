@@ -21,7 +21,7 @@ public abstract class HumanoidModelMixin {
         if (entity instanceof Player player) {
             HumanoidModelAccessor accessor = (HumanoidModelAccessor) (Object) this;
             SpearAnimation.applyArmPose(player, accessor.futuretinker$getRightArm(),
-                    accessor.futuretinker$getLeftArm());
+                    accessor.futuretinker$getLeftArm(), accessor.futuretinker$getHead());
         }
     }
 }
