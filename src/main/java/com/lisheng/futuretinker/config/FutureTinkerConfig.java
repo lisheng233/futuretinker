@@ -472,6 +472,22 @@ public final class FutureTinkerConfig {
         }
     }
 
+    /**
+     * 把当前生效的动画配置全部打出来（启动、加载、Configured 重载都会各打一次）。
+     *
+     * <p>用途：确认游戏实际用的就是 TOML 里的值。键名与读取端脱节时 {@code spearAnim}
+     * 会静默返回 0，动画看起来「没动/乱掉」，而配置界面里的数字还是对的。</p>
+     */
+    public static void logSpearAnimation(String phase) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("Future Tinker: 长矛动画生效值（").append(phase).append("）");
+        for (Map.Entry<String, ForgeConfigSpec.DoubleValue> entry : SPEAR_ANIM.entrySet()) {
+            builder.append("\n  ").append(entry.getKey()).append(" = ")
+                    .append(entry.getValue().get());
+        }
+        FutureTinker.LOGGER.info(builder.toString());
+    }
+
     /** 读 spear.animation / spear.attack 的一条数值；键不存在时返回 0。 */
     public static double spearAnim(String key) {
         ForgeConfigSpec.DoubleValue value = SPEAR_ANIM.get(key);
