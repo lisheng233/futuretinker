@@ -125,10 +125,15 @@ public final class SpearAnimation {
         float p4 = easeInOutSine(progress(attackProgress, 0.0F, 0.05F));
         float p5 = easeOutBack(progress(attackProgress, 0.05F, 0.2F));
         float p6 = easeInOutExpo(progress(attackProgress, 0.4F, 1.0F));
-        poseStack.translate(side * v("fp_attack_side") * (p4 - p5),
+        float strike = p4 - p5;   // 挥出进度：0 = 还在待机，峰值 = 戳出去的那一刻
+        poseStack.translate(side * v("fp_attack_side") * strike,
                 v("fp_attack_up") * (p4 - p6),
-                v("fp_attack_forward") * (p4 - p5));
+                v("fp_attack_forward") * strike);
         poseStack.translate(0.0F, 0.0F, v("fp_attack_push") * (p6 - p5));
+        // 三轴旋转：默认 0 表示保持模型 display 摆好的朝向，想歪一点就调这三个
+        poseStack.mulPose(Axis.XP.rotationDegrees(v("fp_attack_x_rot") * strike));
+        poseStack.mulPose(Axis.YP.rotationDegrees(v("fp_attack_y_rot") * strike));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(v("fp_attack_z_rot") * strike));
     }
 
     /** 第三人称：手持物品的压低/摇晃/放下。调用点在物品渲染之前（已经做完 hand transform）。 */

@@ -243,6 +243,12 @@ public final class FutureTinkerConfig {
                 "【第一人称·左键戳刺·起手】前后平移（格）。");
         spearAnim(builder, "fp_attack_push", -0.25D, -3.0D, 3.0D,
                 "【第一人称·左键戳刺·收尾】沿视线再送出去的距离（负数=往前）。");
+        spearAnim(builder, "fp_attack_x_rot", 0.0D, -180.0D, 180.0D,
+                "【第一人称·左键戳刺·挥出阶段】绕 X 轴旋转的角度（度，乘挥出进度；0=不转）。");
+        spearAnim(builder, "fp_attack_y_rot", 0.0D, -180.0D, 180.0D,
+                "【第一人称·左键戳刺·挥出阶段】绕 Y 轴旋转的角度（度，乘挥出进度；0=不转）。");
+        spearAnim(builder, "fp_attack_z_rot", 0.0D, -180.0D, 180.0D,
+                "【第一人称·左键戳刺·挥出阶段】绕 Z 轴旋转的角度（度，乘挥出进度；0=不转）。");
 
         // ---- 第三人称 · 右键蓄力 ----
         spearAnim(builder, "tp_use_forward", 0.38D, 0.0D, 3.0D,
