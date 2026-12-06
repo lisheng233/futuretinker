@@ -62,7 +62,6 @@ public final class SpearModule implements FtModule {
         if (Registries.ITEM.equals(event.getRegistryKey())) {
             // 唯一的「未来匠魂」标签页由 ModuleRegistry 统一建，这里只把物品交上去
             CreativeTab.add(SpearContent::spear);
-            CreativeTab.add(SpearContent::woodenSpear);
             CreativeTab.add(SpearContent::spearHead);
             SpearContent.casts().forEach(cast -> CreativeTab.add(() -> cast));
         }

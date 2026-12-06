@@ -178,7 +178,7 @@ public final class SpearAnimation {
     /** 第三人称手臂：把主手抬到向前的持矛姿势，并按原版加疲劳摇晃。 */
     public static void applyArmPose(Player player, ModelPart rightArm, ModelPart leftArm) {
         ItemStack stack = player.getMainHandItem();
-        if (!SpearContent.isJabWeapon(stack)) {
+        if (!SpearContent.isSpear(stack)) {
             return;
         }
         boolean rightHanded = player.getMainArm() == HumanoidArm.RIGHT;

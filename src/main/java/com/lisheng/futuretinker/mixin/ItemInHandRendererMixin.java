@@ -40,11 +40,10 @@ public abstract class ItemInHandRendererMixin {
                                         InteractionHand hand, float swingProgress, ItemStack stack,
                                         float equipProgress, PoseStack poseStack, MultiBufferSource buffer,
                                         int light, CallbackInfo callback) {
-        if (hand != InteractionHand.MAIN_HAND || !SpearContent.isJabWeapon(stack)) {
+        if (hand != InteractionHand.MAIN_HAND || !SpearContent.isSpear(stack)) {
             return;
         }
-        // 蓄力只对匠魂长矛成立（木矛没有 KineticWeapon，没有右键蓄力）
-        boolean charging = SpearContent.isSpear(stack) && SpearClientInput.isCharging();
+        boolean charging = SpearClientInput.isCharging();
         if (!charging && swingProgress <= 0.0F) {
             return;
         }

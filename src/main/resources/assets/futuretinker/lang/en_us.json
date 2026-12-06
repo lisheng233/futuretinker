@@ -47,6 +47,5 @@
   "modifier.futuretinker.riptide.flavor": "Charge underwater or in the rain, then launch yourself.",
   "modifier.futuretinker.riptide.description": "Hold right-click for at least 10 ticks, then release while in water or rain to launch along your look direction. 20 tick cooldown, costs 1 durability. Incompatible with returning and channeling.",
   "tooltip.futuretinker.trident_head.trait": "Trident head trait: %s %s",
-  "tooltip.futuretinker.trident.incompatible": "Riptide cannot be installed together with returning or channeling",
-  "item.futuretinker.wooden_spear": "Wooden Spear"
+  "tooltip.futuretinker.trident.incompatible": "Riptide cannot be installed together with returning or channeling"
 }
