@@ -194,8 +194,8 @@ public final class FutureTinkerConfig {
                 "【第三人称·右键蓄力/戳刺】整根矛往前送的距离（原版 KineticWeapon.forwardMovement）。");
         spearAnim(builder, "tp_use_x_raise", 70.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力】绕 X 轴（Axis.XN，负方向）放平的角度。");
-        spearAnim(builder, "tp_use_x_swing", -40.0D, -180.0D, 180.0D,
-                "【第三人称·右键蓄力】挥动阶段叠加到 X 轴的角度（负值=与抬起相反方向，对应原版 -40）。");
+        spearAnim(builder, "tp_use_x_swing", 40.0D, -180.0D, 180.0D,
+                "【第三人称·右键蓄力】挥动阶段叠加到 X 轴的角度。");
         spearAnim(builder, "tp_use_yaw", 90.0D, -180.0D, 180.0D,
                 "【第三人称·右键蓄力】绕 Y 轴摆动的角度（按手取反）。");
         spearAnim(builder, "tp_use_yaw_extra", 3.0D, -90.0D, 90.0D,

@@ -141,7 +141,7 @@ public final class SpearAnimation {
         // 原版用 Axis.XN（负 X 轴）；写成 XP 就是反方向，之前一直调不对就是这里
         rotateAround(poseStack, Axis.XN.rotationDegrees(
                         (float) (tp("tp_use_x_raise") * (p.raise - p.raiseBack)
-                                + tp("tp_use_x_swing") * (attack - retract))),
+                                - tp("tp_use_x_swing") * (attack - retract))),
                 0.0F, tp("tp_use_pivot_x"), tp("tp_use_pivot_z"));
         rotateAround(poseStack, Axis.YP.rotationDegrees(
                         invert * (float) (tp("tp_use_yaw")
