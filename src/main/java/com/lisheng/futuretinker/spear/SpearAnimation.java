@@ -130,6 +130,8 @@ public final class SpearAnimation {
                 v("fp_attack_up") * (p4 - p6),
                 v("fp_attack_forward") * strike);
         poseStack.translate(0.0F, 0.0F, v("fp_attack_push") * (p6 - p5));
+        // 可配置的「向上向量」：沿 +Y 抬矛，乘挥出进度，收回时回到原位
+        poseStack.translate(0.0F, v("fp_attack_up_vector") * strike, 0.0F);
         // 三轴旋转是**恒定角度**：整个动画都不变，用来把矛从模型 display 的朝向掰到想要的方向
         // （例如绕 X 转 90 度 = 从沿 Y 变成沿 Z）。默认 0 = 保持 display 的朝向。
         poseStack.mulPose(Axis.XP.rotationDegrees(v("fp_attack_x_rot")));
