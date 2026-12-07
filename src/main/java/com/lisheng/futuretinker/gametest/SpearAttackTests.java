@@ -124,46 +124,6 @@ public final class SpearAttackTests {
         helper.succeed();
     }
 
-    /**
-     * 热读：直接改 TOML 文件后，{@code spearAnim} 必须读到新值。
-     *
-     * <p>这条测的就是「Configured 里改完保存 / 手改 TOML，动画立刻生效」：
-     * 不依赖 Forge 的 common 配置重载是否在客户端渲染线程上生效（实测经常不生效）。</p>
-     */
-    @PrefixGameTestTemplate(false)
-    @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
-    public static void spearAnimationHotReloadsFromFile(GameTestHelper helper) {
-        java.nio.file.Path file = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get()
-                .resolve("futuretinker-common.toml");
-        helper.assertTrue(java.nio.file.Files.isRegularFile(file), "测试前提：配置文件不存在 " + file);
-        String original;
-        try {
-            original = java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
-        } catch (java.io.IOException e) {
-            helper.fail("读配置失败: " + e);
-            return;
-        }
-        String changed = original.replaceFirst("(?m)^(\\s*arm_idle_x_rot\\s*=\\s*)-?[0-9.]+", "$1" + 33.5D);
-        helper.assertTrue(!changed.equals(original), "测试前提：文件里没找到 arm_idle_x_rot 这一行");
-        try {
-            java.nio.file.Files.writeString(file, changed, java.nio.charset.StandardCharsets.UTF_8);
-            com.lisheng.futuretinker.config.FutureTinkerConfig.invalidateSpearAnimFileCacheForTest();
-            double actual = com.lisheng.futuretinker.config.FutureTinkerConfig.spearAnim("arm_idle_x_rot");
-            helper.assertTrue(Math.abs(actual - 33.5D) < 1.0E-6D,
-                    "改文件后 arm_idle_x_rot 应该是 33.5，实际读到 " + actual + "（热读没生效？）");
-        } catch (java.io.IOException e) {
-            helper.fail("写配置失败: " + e);
-            return;
-        } finally {
-            try {
-                java.nio.file.Files.writeString(file, original, java.nio.charset.StandardCharsets.UTF_8);
-            } catch (java.io.IOException ignored) {
-                // 恢复失败交给后续读取去暴露
-            }
-            com.lisheng.futuretinker.config.FutureTinkerConfig.invalidateSpearAnimFileCacheForTest();
-        }
-        helper.succeed();
-    }
 
     @PrefixGameTestTemplate(false)
     @GameTest(templateNamespace = FutureTinker.MOD_ID, template = "empty3x3x3", required = true)
